@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added layered lighting and pressed states to the translation popup.
 - Compacted the translation popup, grouped page actions, and placed detailed
   translation behavior and shortcut guidance in an expandable section.
 - Moved no-key and locally hosted free translation options to the top of the
