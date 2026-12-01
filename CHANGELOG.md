@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compacted the translation popup, grouped page actions, and placed detailed
+  translation behavior and shortcut guidance in an expandable section.
 - Moved no-key and locally hosted free translation options to the top of the
   provider list, followed by services that offer free quotas.
 - Refreshed the translation popup with a more prominent reading header,

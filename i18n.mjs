@@ -196,6 +196,13 @@ Object.assign(messages.es, {providerDetails:'Servicio, privacidad y precios'});
 Object.assign(messages.de, {providerDetails:'Dienst, Datenschutz und Preise'});
 Object.assign(messages.ko, {providerDetails:'서비스, 개인정보 및 요금'});
 
+Object.assign(messages['zh-CN'], {usageDetails:'翻译行为与快捷键'});
+Object.assign(messages.en, {usageDetails:'Translation behavior and shortcuts'});
+Object.assign(messages.ja, {usageDetails:'翻訳の動作とショートカット'});
+Object.assign(messages.es, {usageDetails:'Traducción y atajos'});
+Object.assign(messages.de, {usageDetails:'Übersetzung und Tastenkürzel'});
+Object.assign(messages.ko, {usageDetails:'번역 동작 및 단축키'});
+
 Object.assign(messages['zh-CN'], {translationLabel:'译文'});
 Object.assign(messages.en, {translationLabel:'Translation'});
 Object.assign(messages.ja, {translationLabel:'訳文'});
