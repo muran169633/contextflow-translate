@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updated the popup with a lavender glass-inspired theme and an AI-generated
+  mascot illustration, based on the supplied visual reference.
 - Added layered lighting and pressed states to the translation popup.
 - Compacted the translation popup, grouped page actions, and placed detailed
   translation behavior and shortcut guidance in an expandable section.
