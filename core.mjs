@@ -3,6 +3,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   aiProvider: "compatible",
   mymemoryEmail: "",
   googleTranslateKey: "",
+  deeplKey: "",
   youdaoAppKey: "",
   youdaoAppSecret: "",
   baiduAppId: "",

@@ -545,7 +545,7 @@
     const individualService = ["mymemory", "youdao", "libre-local"].includes(provider) || (["google-web", "baidu"].includes(provider) && state.engine?.source === "auto");
     const webService = provider === "google-web" && !individualService;
     const baiduService = provider === "baidu" && !individualService;
-    const batchService = ["google", "microsoft"].includes(provider);
+    const batchService = ["google", "microsoft", "deepl"].includes(provider);
     if (individualService || batchService || webService || baiduService) await processMachineParagraphs(items, token, individualService ? 1 : 5, provider === "baidu" ? 1 : individualService || webService ? 3 : 2, webService ? 1200 : baiduService ? 900 : Infinity);
     else {
       const jobs = [];
@@ -661,7 +661,7 @@
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "CF_PING") {
-      sendResponse({ok: true, protocol: 24, running: state.running, count: state.total, displayMode: state.displayMode});
+      sendResponse({ok: true, protocol: 25, running: state.running, count: state.total, displayMode: state.displayMode});
     } else if (message?.type === "CF_NOTEBOOK_VIEWPORT") {
       sendResponse({ok: true, viewport: notebookViewport()});
     } else if (message?.type === "CF_SET_VIEWPORT") {

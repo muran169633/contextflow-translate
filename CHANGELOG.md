@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added DeepL Developer and legacy Free API support with user-supplied keys;
+  disclosed the Developer plan's one-time quota and local key storage.
 - Updated the popup with a lavender glass-inspired theme and an AI-generated
   mascot illustration, based on the supplied visual reference.
 - Added layered lighting and pressed states to the translation popup.

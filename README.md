@@ -4,6 +4,14 @@
 
 A Chrome / Edge Manifest V3 bilingual webpage translation extension. Choose MyMemory, the unofficial Google Translate web endpoint, Baidu Translate, local LibreTranslate, Youdao Cloud Translation, Microsoft Translator, Google Cloud Translation, or your own AI provider.
 
+### DeepL API（开发者体验额度）
+
+1. 在 [DeepL 开发者页面](https://www.deepl.com/en/developers)注册并获取个人 API 密钥。
+2. 打开扩展的**设置**，在 **DeepL API 密钥**中填写并保存密钥。
+3. 回到扩展面板，选择 **DeepL · 开发者体验**和翻译语言，点击**翻译网页**并允许访问所选 DeepL 接口。
+
+[DeepL API Developer](https://support.deepl.com/hc/en-us/articles/360021200939-DeepL-API-plans) 提供累计 100 万字符体验额度，**不会每月重置**；已停止新购的旧版 API Free 是每月 50 万字符。实际计划、可用语种和收费以 DeepL 账户为准。密钥以浏览器本地存储保存，未单独加密；DeepL 官方不建议在客户端代码使用密钥，请自行决定是否使用。所选网页文本会发送给 DeepL，付费计划可能产生费用。新用户的 Developer 密钥和旧版 Free 密钥按密钥格式选择不同的官方 API 域名。
+
 **This is an independently implemented MVP. It is not affiliated with Immersive Translate or SmartSub.**
 
 ![双语网页阅读示例](docs/images/04-双语阅读示例.png)
