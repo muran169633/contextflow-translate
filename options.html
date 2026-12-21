@@ -53,7 +53,7 @@
         <button class="button" id="saveBaiduKey" type="button" data-i18n="saveBaiduKey">Save Baidu credentials</button>
       </section>
       <hr>
-      <section>
+      <section id="model-connection">
         <h2 class="section-heading" data-i18n="connection">1. AI connection</h2>
         <p class="section-help" data-i18n="connectionHelp">OpenAI-compatible endpoints.</p>
         <div class="field">
@@ -82,6 +82,8 @@
             <small data-i18n="apiKeyHelp"></small>
           </div>
         </div>
+        <button class="button primary" id="saveAndUseApi" type="button" data-i18n="saveAndUseApi" disabled>Save and use this API</button>
+        <div id="apiConnectionStatus" class="message" role="status" hidden></div>
       </section>
       <hr>
       <section>

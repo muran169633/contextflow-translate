@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 
 test('切换服务时隔离密钥并保留已有兼容接口配置', async () => {
   const elements = new Map();
-  for (const id of ['uiLanguage', 'message', 'aiProvider', 'endpoint', 'endpointHelp', 'model', 'apiKey', 'googleTranslateKey', 'saveGoogleKey', 'deeplKey', 'saveDeepLKey', 'mymemoryEmail', 'saveMyMemoryEmail', 'youdaoAppKey', 'youdaoAppSecret', 'saveYoudaoKey', 'baiduAppId', 'baiduAppSecret', 'saveBaiduKey', 'microsoftKey', 'microsoftRegion', 'saveMicrosoftKey', 'source', 'target', 'style', 'glossary', 'maxBlocks', 'review', 'cache', 'dynamic', 'save', 'test', 'clearCache']) {
+  for (const id of ['uiLanguage', 'message', 'aiProvider', 'endpoint', 'endpointHelp', 'model', 'apiKey', 'googleTranslateKey', 'saveGoogleKey', 'deeplKey', 'saveDeepLKey', 'mymemoryEmail', 'saveMyMemoryEmail', 'youdaoAppKey', 'youdaoAppSecret', 'saveYoudaoKey', 'baiduAppId', 'baiduAppSecret', 'saveBaiduKey', 'microsoftKey', 'microsoftRegion', 'saveMicrosoftKey', 'source', 'target', 'style', 'glossary', 'maxBlocks', 'review', 'cache', 'dynamic', 'save', 'test', 'clearCache', 'saveAndUseApi', 'apiConnectionStatus']) {
     elements.set(id, {value: '', checked: false, disabled: false, textContent: '', className: '', addEventListener(_event, fn) { this.handler = fn; }});
   }
   const store = {settings: {endpoint: 'https://gateway.example/v1', model: 'old-model', apiKey: 'old-key', target: 'Chinese', source: 'auto', style: 'faithful', cache: true, maxBlocks: 50}};
   let origin;
+  let permitted = true;
   globalThis.document = {documentElement: {}, getElementById: id => elements.get(id), querySelectorAll: () => []};
   Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {language: 'zh-CN'}});
-  globalThis.chrome = {storage: {local: {get: async key => ({[key]: store[key]}), set: async data => Object.assign(store, data)}}, permissions: {request: async ({origins}) => { origin = origins[0]; return true; }}};
+  globalThis.chrome = {storage: {local: {get: async key => ({[key]: store[key]}), set: async data => Object.assign(store, data)}}, permissions: {request: async ({origins}) => { origin = origins[0]; return permitted; }}};
   try {
     await import('../options.js');
     await new Promise(resolve => setImmediate(resolve));
@@ -69,6 +70,19 @@ test('切换服务时隔离密钥并保留已有兼容接口配置', async () =>
     elements.get('mymemoryEmail').value = '';
     await elements.get('saveMyMemoryEmail').handler();
     assert.equal(store.settings.mymemoryEmail, '');
+    store.translationEngine = {provider: 'google-web', source: 'auto', target: 'ja'};
+    elements.get('endpoint').value = 'https://new-gateway.example/v1';
+    elements.get('model').value = 'custom-model';
+    permitted = false;
+    await elements.get('saveAndUseApi').handler();
+    assert.equal(store.translationEngine.provider, 'google-web');
+    assert.equal(store.settings.endpoint, 'https://gateway.example/v1');
+    permitted = true;
+    await elements.get('saveAndUseApi').handler();
+    assert.equal(origin, 'https://new-gateway.example/*');
+    assert.equal(store.settings.model, 'custom-model');
+    assert.deepEqual(store.translationEngine, {provider: 'ai', source: 'auto', target: 'ja'});
+    assert.match(elements.get('apiConnectionStatus').textContent, /已启用/);
   } finally {
     delete globalThis.document;
     delete globalThis.navigator;
@@ -78,7 +92,7 @@ test('切换服务时隔离密钥并保留已有兼容接口配置', async () =>
 
 test('未配置 AI 模型也能关闭自动翻译，不请求额外域名权限', async () => {
   const elements = new Map();
-  for (const id of ['uiLanguage','message','aiProvider','endpoint','endpointHelp','model','apiKey','googleTranslateKey','saveGoogleKey','deeplKey','saveDeepLKey', 'mymemoryEmail', 'saveMyMemoryEmail','youdaoAppKey','youdaoAppSecret','saveYoudaoKey', 'baiduAppId', 'baiduAppSecret', 'saveBaiduKey','microsoftKey','microsoftRegion','saveMicrosoftKey','source','target','style','glossary','maxBlocks','review','cache','dynamic','save','test','clearCache']) {
+  for (const id of ['uiLanguage','message','aiProvider','endpoint','endpointHelp','model','apiKey','googleTranslateKey','saveGoogleKey','deeplKey','saveDeepLKey', 'mymemoryEmail', 'saveMyMemoryEmail','youdaoAppKey','youdaoAppSecret','saveYoudaoKey', 'baiduAppId', 'baiduAppSecret', 'saveBaiduKey','microsoftKey','microsoftRegion','saveMicrosoftKey','source','target','style','glossary','maxBlocks','review','cache','dynamic','save','test','clearCache', 'saveAndUseApi', 'apiConnectionStatus']) {
     elements.set(id, {value:'', checked:false, textContent:'', addEventListener(_event, fn) {this.handler=fn;}});
   }
   const store = {settings:{model:'', dynamic:true}};

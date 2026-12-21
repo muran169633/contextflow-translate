@@ -115,3 +115,7 @@ hr { border: 0; border-top: 1px solid #e6e9f2; margin: 20px 0; }
 .popup-body .button, .popup-body .pair-arrow, .popup-body .display-option, .popup-body .settings-link { transition: background .15s, box-shadow .15s, transform .15s; }
 .popup-body .button:not(:disabled):active, .popup-body .pair-arrow:not(:disabled):active, .popup-body .display-option:not(:disabled):active, .popup-body .settings-link:active { transform: translateY(1px); box-shadow: inset 0 1px 3px #202e5b24; }
 @media (prefers-reduced-motion: reduce) { .popup-body .button, .popup-body .pair-arrow, .popup-body .display-option, .popup-body .settings-link { transition: none; } }
+
+.custom-api-link { display: block; width: fit-content; margin: -2px 0 9px; color: #4332a6; font-size: 12px; font-weight: 700; }
+.custom-api-link:focus-visible { outline: 2px solid #7789fa; outline-offset: 2px; }
+#model-connection { scroll-margin-top: 20px; }

@@ -1,8 +1,8 @@
 import {DEFAULT_SETTINGS} from "./core.mjs";
-import {MODEL_BASE_URLS, modelPermission, providerBase, providerName} from "./model-adapters.mjs";
+import {MODEL_BASE_URLS, buildModelRequest, modelPermission, providerBase, providerName} from "./model-adapters.mjs";
 import {setupLanguage, translate} from "./ui-language.mjs";
 import {localizeError} from "./i18n.mjs";
-import {isValidMyMemoryEmail} from "./free-translate.mjs";
+import {DEFAULT_ENGINE, isValidMyMemoryEmail} from "./free-translate.mjs";
 let language = "en";
 const t = (key, values) => translate(language, key, values);
 const $ = id => document.getElementById(id);
@@ -73,17 +73,27 @@ async function restore() {
   $("cache").checked = !!s.cache;
   $("dynamic").checked = !!s.dynamic;
 }
-async function saveAndMaybeTest(test) {
+async function saveAndMaybeTest(test, activate = false) {
   const save = $("save");
   const testButton = $("test");
-  save.disabled = testButton.disabled = true;
+  const useButton = $("saveAndUseApi");
+  const connectionStatus = $("apiConnectionStatus");
+  const report = activate ? (message, kind) => {
+    connectionStatus.hidden = false;
+    connectionStatus.textContent = message;
+    connectionStatus.className = `message ${kind}`;
+  } : status;
+  connectionStatus.hidden = true;
+  save.disabled = testButton.disabled = useButton.disabled = true;
   try {
     const data = settingsFromForm();
+    if (activate && !data.model) throw new Error(t("needModel"));
     if (!test && !data.model) {
       await chrome.storage.local.set({settings: data});
       status(t("preferencesSaved"), "success");
       return;
     }
+    if (activate) buildModelRequest([], data);
     const endpoint = providerBase(data);
     const pattern = modelPermission(data);
     if (test && !data.model) throw new Error(t("needTestModel"));
@@ -91,6 +101,12 @@ async function saveAndMaybeTest(test) {
     // Request directly from this button's user gesture.
     const permitted = await chrome.permissions.request({origins: [pattern]});
     if (!permitted) throw new Error(t("permissionDenied"));
+    if (activate) {
+      const {translationEngine} = await chrome.storage.local.get("translationEngine");
+      await chrome.storage.local.set({settings: data, translationEngine: {...DEFAULT_ENGINE, ...translationEngine, provider: "ai"}});
+      report(t("customApiActive"), "success");
+      return;
+    }
     await chrome.storage.local.set({settings: data});
     if (!test) {
       status(t("saved", {endpoint}), "success");
@@ -101,13 +117,14 @@ async function saveAndMaybeTest(test) {
     if (!response?.ok) throw new Error(response?.error || t("testError"));
     status(t("connected", {sample: response.sample, reviewed: response.reviewed ? t("reviewed") : ""}), "success");
   } catch (error) {
-    status(localizeError(language, error), "error");
+    report(localizeError(language, error), "error");
   } finally {
-    save.disabled = testButton.disabled = false;
+    save.disabled = testButton.disabled = useButton.disabled = false;
   }
 }
 $("save").addEventListener("click", () => saveAndMaybeTest(false));
 $("test").addEventListener("click", () => saveAndMaybeTest(true));
+$("saveAndUseApi").addEventListener("click", () => saveAndMaybeTest(false, true));
 $("saveMyMemoryEmail").addEventListener("click", async () => {
   try {
     const email = $("mymemoryEmail").value.trim();
@@ -162,7 +179,10 @@ $("clearCache").addEventListener("click", async () => {
     status(t("cacheCleared"), "success");
   } catch (error) { status(String(error?.message || error), "error"); }
 });
-void restore().catch(error => status(String(error?.message || error), "error"));
+void restore().then(() => {
+  $("saveAndUseApi").disabled = false;
+  if (globalThis.location?.hash === "#model-connection") $("model-connection").scrollIntoView();
+}).catch(error => status(String(error?.message || error), "error"));
 
 void setupLanguage(next => {
   language = next;
