@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Fixed Claude requests rejected by current models because of the `temperature`
+  setting; compatible APIs that reject it are retried without it.
+- Raised the local translation cache to 2,000 entries with a total size limit,
+  so reopening long pages reuses their translations.
+- Retry brief rate limits, server errors and connection failures before
+  stopping a page translation.
+- Stop AI translation on invalid keys, exhausted quota, or three consecutive
+  failures instead of sending the remaining paragraphs.
+- Retry paragraphs individually when an AI batch or document batch is
+  incomplete.
+
 - Added bilingual translation and plain-text export for local text PDFs, TXT, and Markdown files.
 
 - Added DeepL Developer and legacy Free API support with user-supplied keys;

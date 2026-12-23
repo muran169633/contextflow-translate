@@ -48,7 +48,8 @@ export function buildModelRequest(messages, settings) {
   } else if (provider === 'anthropic') {
     headers['x-api-key'] = apiKey;
     headers['anthropic-version'] = '2023-06-01';
-    body = {model, max_tokens: 8192, system, messages: user.map(message => ({role: message.role, content: message.content})), temperature: 0.1};
+    // 当前 Claude 模型会拒绝 temperature 等采样参数，因此使用服务默认值。
+    body = {model, max_tokens: 8192, system, messages: user.map(message => ({role: message.role, content: message.content}))};
   } else {
     if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
     body = {model, messages, temperature: 0.1, stream: false};

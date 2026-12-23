@@ -4,6 +4,7 @@
 
   const ROOT_CLASS = "cf-translation";
   const MAX_INITIAL_BLOCKS = 300;
+  const MAX_CONSECUTIVE_FAILURES = 3;
   const BLOCK_SELECTOR = "h1,h2,h3,h4,p,li,blockquote,figcaption,td,th,dd,dt";
   const SKIP_ANCESTORS = "nav,header,footer,aside,form,button,textarea,select,pre,code,script,style,svg,[role='navigation'],[role='menu'],[aria-hidden='true'],[contenteditable='true'],.cf-translation";
   const state = {token: 0, running: false, stop: false, quickActive: false, done: 0, failed: 0, failureReason: "", total: 0, items: [], messages: {}, engine: null, target: "", documentTitle: "", viewport: null, truncated: false, initialRemaining: 0, dynamic: false, dynamicDirty: false, maxBlocks: 50, displayMode: "bilingual"};
@@ -557,13 +558,16 @@
         index += group.length;
       }
       jobs.sort((a, b) => Number(b.visible) - Number(a.visible) || a.index - b.index);
-      for (const {index, group} of jobs) {
+      let consecutiveFailures = 0;
+      for (let next = 0; next < jobs.length;) {
+        const {index, group} = jobs[next++];
         if (state.stop || state.token !== token) break;
         showToast(uiText("translating", {from: index + 1, to: index + group.length, total: items.length}));
         try {
           const response = await translateGroup(group, getContext(items, index, index + group.length), false, token);
           if (state.stop || state.token !== token) break;
           if (!response) break;
+          consecutiveFailures = 0;
           for (const item of group) {
             if (!currentParagraph(item)) continue;
             renderTranslation(item, response.translations[item.id], {notice: response.reviewWarning || ""});
@@ -572,12 +576,19 @@
           }
         } catch (error) {
           if (state.stop || state.token !== token) break;
+          // 模型漏译或返回格式错误时逐段重试，避免同批段落一起失败。
+          if (!error.fatal && group.length > 1) {
+            jobs.splice(next, 0, ...group.map((item, offset) => ({index: index + offset, group: [item]})));
+            continue;
+          }
+          consecutiveFailures++;
           for (const item of group) {
             if (!currentParagraph(item)) continue;
             renderTranslation(item, uiText("requestFailed", {error: String(error.message || error)}), {failed: true});
             state.failed++;
           }
-          if (error.fatal) {
+          // 部分服务以 HTTP 400 报告无效密钥；连续失败时停止，避免反复请求和计费。
+          if (error.fatal || consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
             state.failureReason = String(error.message || error);
             state.stop = true;
           }

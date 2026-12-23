@@ -51,7 +51,7 @@ A Chrome / Edge Manifest V3 bilingual webpage translation extension. Choose MyMe
 - Faithful, technical, academic or natural translation styles.
 - Optional second AI review, aimed at preserving negations, numbers, units and qualifiers.
 - Per-paragraph retry; stop translation; remove all overlays.
-- Optional 7-day local cache (up to 200 entries). Machine-translation results
+- Optional 7-day local cache (up to 2,000 entries). Machine-translation results
   are cached per paragraph and reused even when subsequent batches differ.
 - On-demand `activeTab` access: dynamic monitoring starts only after translation
   is requested on the page, and stops on Stop or Remove translations.

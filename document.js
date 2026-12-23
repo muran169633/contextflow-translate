@@ -150,8 +150,10 @@ async function runTranslation() {
     if (!await chrome.permissions.request({origins: [translationOrigin(engine.provider, settings)]})) {
       throw new Error(t("permissionDenied"));
     }
+    let individualUntil = 0;
     while (completed < rows.length && !stopRequested) {
-      const batch = rows.slice(completed, completed + 5);
+      const batch = rows.slice(completed, completed + (completed < individualUntil ? 1 : 5));
+      const batchEnd = completed + batch.length;
       report(t("documentProgress", {done: completed, total: rows.length}));
       const result = await chrome.runtime.sendMessage({
         type: "CF_TRANSLATE", engine, entries: batch.map(({id, text}) => ({id, text}))
@@ -161,6 +163,8 @@ async function runTranslation() {
       for (const row of batch) {
         const value = result?.translations?.[row.id];
         if (typeof value !== "string" || !value.trim()) {
+          // 批量结果不完整时，从第一个缺失段落开始逐段重试。
+          if (batch.length > 1) { individualUntil = batchEnd; break; }
           throw new Error(result?.error || t("documentIncomplete"));
         }
         row.output.textContent = value;

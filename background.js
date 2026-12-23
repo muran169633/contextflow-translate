@@ -13,6 +13,7 @@ import {translateDeepL} from "./deepl-translate.mjs";
 import {translateBaidu} from "./baidu-translate.mjs";
 import {KAGGLE_NOTEBOOK_ORIGIN, isKaggleNotebook, sendToKaggleNotebook} from "./kaggle-frames.mjs";
 import {buildModelRequest, modelEndpoint, modelPermission, parseModelResponse, providerName} from "./model-adapters.mjs";
+import {createRetryFetch} from "./fetch-retry.mjs";
 import {translationOrigin} from "./translation-access.mjs";
 import {contentMessages, resolveLanguage, translate} from "./i18n.mjs";
 
@@ -151,29 +152,43 @@ function safeContext(context) {
   };
 }
 
+const modelFetch = createRetryFetch();
+const machineFetch = createRetryFetch({retryTimeout: true});
+// 免密钥服务的 429 通常表示 IP 限流或当日额度用尽，立即重试只会加重限制。
+const publicFetch = createRetryFetch({retryTimeout: true, retryRateLimit: false});
+const baiduFetch = createRetryFetch({retryTimeout: true, busyCodes: ["52001", "52002", "54003"]});
+const youdaoFetch = createRetryFetch({retryTimeout: true, busyCodes: ["411"]});
+
 async function modelRequest(messages, settings) {
   const {url, headers, body: requestBody} = buildModelRequest(messages, settings);
   const pattern = modelPermission(settings);
   const allowed = await chrome.permissions.contains({origins: [pattern]});
-  if (!allowed) throw new Error("API host access is not granted. Open Settings and save the connection again.");
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 27000);
+  if (!allowed) {
+    const error = new Error("API host access is not granted. Open Settings and save the connection again.");
+    error.fatal = true;
+    throw error;
+  }
+  const send = body => modelFetch(url, {method: "POST", headers, body: JSON.stringify(body)});
 
   try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(requestBody),
-      signal: controller.signal
-    });
-    const body = await response.text();
+    let response = await send(requestBody);
+    let body = await response.text();
+    // 部分兼容接口的推理模型不接受自定义 temperature，去掉该参数后重试一次。
+    if (response.status === 400 && "temperature" in requestBody && /temperature/i.test(body)) {
+      const {temperature: _unsupported, ...compatibleBody} = requestBody;
+      response = await send(compatibleBody);
+      body = await response.text();
+    }
     if (!response.ok) {
       let detail = "";
       try {
         const issue = JSON.parse(body);
         detail = String(issue.error?.message || issue.message || "").slice(0, 180);
       } catch {}
-      throw new Error(`API returned HTTP ${response.status}${detail ? `: ${detail}` : ""}`);
+      const error = new Error(`API returned HTTP ${response.status}${detail ? `: ${detail}` : ""}`);
+      // 密钥、余额、模型地址错误，或重试后仍限流和故障时，继续发送其余段落没有意义。
+      error.fatal = [401, 402, 403, 404, 429].includes(response.status) || response.status >= 500;
+      throw error;
     }
     if (body.length > 400000) throw new Error("API response is unexpectedly large.");
     let data;
@@ -181,10 +196,10 @@ async function modelRequest(messages, settings) {
     catch { throw new Error("API returned non-JSON data. Check the provider and endpoint."); }
     return parseModelResponse(data, settings);
   } catch (error) {
-    if (error?.name === "AbortError") throw new Error("API timed out after 27 seconds. Use a faster model or reduce server load.");
+    if (["TimeoutError", "AbortError"].includes(error?.name)) throw new Error("API timed out after 27 seconds. Use a faster model or reduce server load.");
+    // fetch 在重试后仍无法连接时抛出 TypeError。
+    if (error instanceof TypeError) error.fatal = true;
     throw error;
-  } finally {
-    clearTimeout(timeout);
   }
 }
 
@@ -194,15 +209,19 @@ async function sha256(text) {
   return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
 }
 
+// 单页最多自动翻译 300 段，上限须明显大于它，否则重新打开长页面时缓存会被自己挤掉。
+// 另按字符数限制，避免超过浏览器 10 MB 的本地存储配额。
+const CACHE_ENTRIES = 2000;
+const CACHE_CHARACTERS = 2000000;
 let cacheWriteQueue = Promise.resolve();
 const googleWebFlights = new Map();
 async function translateGoogleWebShared(entries, engine, keys, force) {
-  if (force) return translateGoogleWeb(entries, engine);
+  if (force) return translateGoogleWeb(entries, engine, publicFetch);
   // 仅共享完全相同的请求；按顺序保存译文，避免不同页面的段落 ID 串用。
   const flightKey = keys.join(":");
   let flight = googleWebFlights.get(flightKey);
   if (!flight) {
-    flight = translateGoogleWeb(entries, engine).then(result => entries.map(entry => result[entry.id]));
+    flight = translateGoogleWeb(entries, engine, publicFetch).then(result => entries.map(entry => result[entry.id]));
     googleWebFlights.set(flightKey, flight);
   }
   try {
@@ -220,11 +239,13 @@ async function storeCache(keys, entries, translations, reviewed) {
       const values = keys.length === 1 && entries.length > 1 ? entries.map(entry => translations[entry.id]) : [translations[entries[i].id]];
       translationCache[keys[i]] = {time: now, values, reviewed};
     }
+    let characters = 0;
     const cleaned = Object.fromEntries(
       Object.entries(translationCache)
         .filter(([, value]) => value && Number.isFinite(value.time) && now - value.time < 7 * 24 * 3600000)
         .sort((a, b) => b[1].time - a[1].time)
-        .slice(0, 200)
+        .slice(0, CACHE_ENTRIES)
+        .filter(([key, value]) => (characters += key.length + (value.values || []).join("").length) <= CACHE_CHARACTERS)
     );
     await chrome.storage.local.set({translationCache: cleaned});
   });
@@ -277,7 +298,7 @@ async function translationWithCache(entries, context, force = false, forceAi = f
   if (["mymemory", "google-web", "google", "youdao", "microsoft", "libre-local", "baidu", "deepl"].includes(engine.provider)) {
     try {
       if (!await chrome.permissions.contains({origins: [url]})) throw new Error("Translation provider host access is not granted.");
-      translations = engine.provider === "deepl" ? await translateDeepL(pendingEntries, engine, settings.deeplKey) : engine.provider === "baidu" ? await translateBaidu(pendingEntries, engine, settings.baiduAppId, settings.baiduAppSecret) : engine.provider === "libre-local" ? await translateLibreLocal(pendingEntries, engine) : engine.provider === "microsoft" ? await translateMicrosoft(pendingEntries, engine, settings.microsoftKey, settings.microsoftRegion) : engine.provider === "youdao" ? await translateYoudao(pendingEntries, engine, settings.youdaoAppKey, settings.youdaoAppSecret) : engine.provider === "google" ? await translateGoogle(pendingEntries, engine, settings.googleTranslateKey) : engine.provider === "google-web" ? await translateGoogleWebShared(pendingEntries, engine, pendingKeys, force) : await translateFree(pendingEntries, engine, fetch, {email: settings.mymemoryEmail});
+      translations = engine.provider === "deepl" ? await translateDeepL(pendingEntries, engine, settings.deeplKey, machineFetch) : engine.provider === "baidu" ? await translateBaidu(pendingEntries, engine, settings.baiduAppId, settings.baiduAppSecret, {fetcher: baiduFetch}) : engine.provider === "libre-local" ? await translateLibreLocal(pendingEntries, engine, machineFetch) : engine.provider === "microsoft" ? await translateMicrosoft(pendingEntries, engine, settings.microsoftKey, settings.microsoftRegion, machineFetch) : engine.provider === "youdao" ? await translateYoudao(pendingEntries, engine, settings.youdaoAppKey, settings.youdaoAppSecret, youdaoFetch) : engine.provider === "google" ? await translateGoogle(pendingEntries, engine, settings.googleTranslateKey, machineFetch) : engine.provider === "google-web" ? await translateGoogleWebShared(pendingEntries, engine, pendingKeys, force) : await translateFree(pendingEntries, engine, publicFetch, {email: settings.mymemoryEmail});
     } catch (error) {
       if (error.fatal !== false) error.fatal = true;
       throw error;
