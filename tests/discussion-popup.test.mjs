@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 test("复制按钮读取当前标签并写入剪贴板", async () => {
   const elements = new Map();
-  for (const id of ["message", "model", "detail", "start", "continue", "stop", "clear", "copy-discussion", "settings", "uiLanguage", "provider", "freeSource", "freeTarget", "free-controls", "ai-controls", "mymemory-info", "google-info", "google-web-info", "youdao-info", "microsoft-info", "dynamicInfo", "mode-bilingual", "mode-original", "kaggleInfo", "autoSourceInfo", "swapLanguages"]) {
+  for (const id of ["message", "model", "detail", "start", "continue", "stop", "clear", "copy-discussion", "settings", "uiLanguage", "provider", "freeSource", "freeTarget", "free-controls", "ai-controls", "mymemory-info", "google-info", "google-web-info", "edge-web-info", "youdao-info", "microsoft-info", "dynamicInfo", "mode-bilingual", "mode-original", "kaggleInfo", "autoSourceInfo", "swapLanguages"]) {
     elements.set(id, {textContent: "", className: "", disabled: false, replaceChildren() {}, addEventListener(_type, fn) { this.click = fn; }});
   }
   const buttons = ["start", "continue", "stop", "clear", "copy-discussion", "settings"].map(id => elements.get(id));

@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- Translate only the title and body of list cards, place translations below
+  truncated titles, and ignore icon names, buttons, counts and post dates.
+- Explain that a page needs refreshing when the extension was updated or reloaded
+  while it was open, instead of showing a raw browser error.
+- Added Microsoft Edge Translate as a second no-key machine-translation option,
+  with an unofficial-service notice.
+- Added Settings presets for AI services with free quotas, and grouped the
+  service list into no-key, AI, and own-key services.
+- Reduced requests and waiting time with larger batches after a small first
+  batch, and run up to three AI batches in parallel for remote APIs.
+- Translate article headers, text beside nested lists, and text in plain `div`
+  elements; skip embedded styles, reference lists, menus and formula-only blocks.
+- Show the page's own rendered formulas and inline code in translations for all
+  services except MyMemory and LibreTranslate, which receive them as text.
+- Redesigned the popup so its controls fit within the browser's 600 px limit,
+  with page actions next to the main button and Settings in the header.
+- Grouped translation services into collapsible sections in Settings, marked
+  configured services, and kept save results visible while scrolling.
+- Unified the popup, Settings and document pages with refined depth, vector icons
+  and custom controls, and added dark mode.
+- Show per-paragraph Retry controls on hover or keyboard focus; failed
+  paragraphs and touch devices always show them.
+
 - Fixed Claude requests rejected by current models because of the `temperature`
   setting; compatible APIs that reject it are retried without it.
 - Raised the local translation cache to 2,000 entries with a total size limit,

@@ -41,3 +41,24 @@ test('旧配置默认使用兼容接口，非法提供商不会静默回退', ()
   assert.equal(request.headers.Authorization, 'Bearer key');
   assert.throws(() => providerName({aiProvider: 'unknown'}), /Unsupported/);
 });
+
+test('远程模型允许并行，本机模型逐个处理', async () => {
+  const {modelConcurrency} = await import('../model-adapters.mjs');
+  assert.equal(modelConcurrency({aiProvider: 'compatible', endpoint: 'https://api.example.test/v1'}), 3);
+  assert.equal(modelConcurrency({aiProvider: 'anthropic'}), 3);
+  assert.equal(modelConcurrency({aiProvider: 'compatible', endpoint: 'http://localhost:11434/v1'}), 1);
+  assert.equal(modelConcurrency({aiProvider: 'compatible', endpoint: 'invalid'}), 1);
+});
+
+test('免费额度预设可生成有效请求，并仅对指定模型降低推理量', async () => {
+  const {FREE_MODEL_PRESETS} = await import('../model-adapters.mjs');
+  const bodies = Object.fromEntries(FREE_MODEL_PRESETS.map(preset => {
+    const request = buildModelRequest([{role: 'user', content: 'Hi'}], {...preset, apiKey: 'key'});
+    assert.match(request.url, /^https:\/\//);
+    assert.match(preset.keyUrl, /^https:\/\//);
+    return [preset.id, request.body];
+  }));
+  assert.deepEqual(bodies.zhipu.thinking, {type: 'disabled'});
+  assert.equal(bodies.groq.reasoning_effort, 'low');
+  assert.equal('thinking' in bodies.openrouter || 'reasoning_effort' in bodies.openrouter, false);
+});

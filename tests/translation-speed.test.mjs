@@ -41,10 +41,10 @@ test('长页面段落上限优先包含屏幕内内容并立即开始翻译', as
 });
 
 test('Google 网页批量按 UTF-8 字节数限长，并保持最多三个批次并发', async () => {
-  const fixture = page('google-web', 7, [], 7, i => `段落${i} ${'量'.repeat(300)}`);
+  const fixture = page('google-web', 7, [], 7, i => `段落${i} ${'量'.repeat(900)}`);
   await tick();
   assert.equal(fixture.pending.length, 3);
-  assert.ok(fixture.pending.every(job => Buffer.byteLength(job.message.entries.map(entry => entry.text).join('\n\n'), 'utf8') <= 1200));
+  assert.ok(fixture.pending.every(job => Buffer.byteLength(job.message.entries.map(entry => entry.text).join('\n\n'), 'utf8') <= 3600));
   assert.ok(fixture.pending.every(job => job.message.entries.length === 1));
   fixture.listener({type:'CF_STOP'}, {}, () => {});
   for (const job of fixture.pending) finish(job);
@@ -53,19 +53,24 @@ test('Google 网页批量按 UTF-8 字节数限长，并保持最多三个批次
 });
 
 test('微软批次最多两个并行，完成顺序不影响段落对应关系', async () => {
-  const fixture = page('microsoft', 12, [8]);
+  const fixture = page('microsoft', 22, [8]);
   await tick();
   assert.equal(fixture.pending.length, 2);
-  assert.equal(fixture.pending[0].message.entries.length, 5);
+  assert.equal(fixture.pending[0].message.entries.length, 4);
   assert.equal(fixture.pending[0].message.entries[0].text, 'Paragraph 8 has words.');
   finish(fixture.pending[1]);
   await tick();
   assert.equal(fixture.pending.length, 3);
+  // 首批较小以便尽快显示，后续使用大批次。
+  assert.equal(fixture.pending[2].message.entries.length, 10);
   finish(fixture.pending[2]);
+  await tick();
+  assert.equal(fixture.pending.length, 4);
+  finish(fixture.pending[3]);
   finish(fixture.pending[0]);
   await tick();
   assert.match(fixture.paragraphs[8].translated.children[1].textContent, /Paragraph 8/);
-  assert.match(fixture.getToast().textContent, /12 translated, 0 failed/);
+  assert.match(fixture.getToast().textContent, /22 translated, 0 failed/);
 });
 
 test('停止微软翻译后不再启动剩余批次，进行中结果不写回页面', async () => {

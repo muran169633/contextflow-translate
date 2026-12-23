@@ -6,7 +6,7 @@
   padding: 3px 0 3px 12px !important;
   background: transparent !important;
   border: 0 !important;
-  border-left: 2px solid #a4b1eb !important;
+  border-left: 2px solid #8f97ee !important;
   border-radius: 0 !important;
   color: #52617d !important;
   text-align: left !important;
@@ -40,6 +40,29 @@
 }
 .cf-translation-toolbar button:hover {background: #dce5ff !important;}
 .cf-translation-toolbar button:disabled {opacity: .4 !important; cursor: wait !important;}
+/* 有鼠标的设备上仅在悬停或键盘聚焦时显示工具栏，避免每段都插入一行控件；失败时始终显示。 */
+@media (hover: hover) {
+  .cf-translation:not(.cf-error) {position: relative !important;}
+  .cf-translation:not(.cf-error) > .cf-translation-toolbar {
+    position: absolute !important;
+    z-index: 1 !important;
+    top: -14px !important;
+    right: 0 !important;
+    margin: 0 !important;
+    padding: 2px 4px 2px 9px !important;
+    border-radius: 8px !important;
+    background: #2a2f91 !important;
+    box-shadow: 0 3px 10px rgba(18,21,79,.35) !important;
+    color: #dfe5ff !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity .12s !important;
+  }
+  .cf-translation:not(.cf-error):hover > .cf-translation-toolbar,
+  .cf-translation:not(.cf-error):focus-within > .cf-translation-toolbar {opacity: 1 !important; pointer-events: auto !important;}
+  .cf-translation:not(.cf-error) > .cf-translation-toolbar button {color: #fff !important;}
+  .cf-translation:not(.cf-error) > .cf-translation-toolbar button:hover {background: rgba(255,255,255,.2) !important;}
+}
 .cf-translation-body {
   display: block !important;
   margin: 0 !important;
@@ -55,9 +78,20 @@
 .cf-translation.cf-error {
   background: #fff3f1 !important;
   border-left-color: #d35c4d !important;
+  border-radius: 0 8px 8px 0 !important;
   color: #8c352c !important;
 }
 .cf-translation.cf-hidden {display: none !important;}
+.cf-grow {height: auto !important; max-height: none !important;}
+.cf-translation.cf-compact {
+  flex: none !important;
+  margin: 3px 0 5px !important;
+  padding: 0 0 0 9px !important;
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+  white-space: normal !important;
+}
+.cf-translation-body.cf-rich {white-space: normal !important;}
 #cf-floating-status {
   position: fixed !important;
   z-index: 2147483647 !important;
@@ -67,8 +101,8 @@
   box-sizing: border-box !important;
   padding: 11px 15px !important;
   border-radius: 12px !important;
-  box-shadow: 0 10px 30px rgba(20, 29, 66, .16) !important;
-  background: #172345 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 4px rgba(18,21,79,.18), 0 14px 32px -8px rgba(18,21,79,.45) !important;
+  background: #1b1f55 !important;
   color: #fff !important;
   border: 1px solid rgba(255,255,255,.15) !important;
   font: 500 12px/1.5 system-ui, sans-serif !important;
@@ -94,8 +128,8 @@
   gap: 0 !important;
   padding: 3px !important;
   border-radius: 12px !important;
-  background: #263d92 !important;
-  box-shadow: 0 5px 18px rgba(20, 29, 66, .28) !important;
+  background: radial-gradient(90% 160% at 85% 130%, #8a7cf5b0, transparent 62%), linear-gradient(105deg, #171a5c, #3a3fa9) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 0 0 1px rgba(18,21,79,.3), 0 2px 4px rgba(18,21,79,.2), 0 10px 24px -6px rgba(18,21,79,.5) !important;
   font-family: system-ui, sans-serif !important;
 }
 .cf-quick-control button {

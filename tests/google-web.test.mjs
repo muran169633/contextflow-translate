@@ -115,11 +115,13 @@ test('多个页面共用 Google 请求并发上限，失败后不继续启动该
 
 test('长段落分片并发返回后仍按原始顺序拼接', async () => {
   const pending=[];
-  const text='甲'.repeat(400)+'乙'.repeat(400)+'丙'.repeat(400);
-  const run=translateGoogleWeb([{id:'cf-1',text}],{source:'zh-CN',target:'en'},url=>new Promise(resolve=>pending.push({url:new URL(url),resolve})));
+  const text='甲'.repeat(1600)+'乙'.repeat(1600)+'丙'.repeat(1600);
+  const run=translateGoogleWeb([{id:'cf-1',text}],{source:'zh-CN',target:'en'},(url,init)=>new Promise(resolve=>pending.push({url:new URL(url),init,resolve})));
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(pending.length,3);
-  const result=(index,value)=>pending[index].resolve({ok:true,json:async()=>[[[value,pending[index].url.searchParams.get('q')]]]});
+  // 较长文本通过 POST 发送，不放进网址。
+  assert.ok(pending.every(({url,init})=>init.method==='POST' && !url.searchParams.has('q')));
+  const result=(index,value)=>pending[index].resolve({ok:true,json:async()=>[[[value,pending[index].init.body.get('q')]]]});
   result(2,'third'); result(0,'first'); result(1,'second');
   assert.equal((await run)['cf-1'],'first second third');
 });

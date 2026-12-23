@@ -2,7 +2,9 @@ import {splitSegments} from './free-translate.mjs';
 
 // This endpoint is undocumented and can change or throttle without notice.
 export const GOOGLE_WEB_ORIGIN = 'https://translate.googleapis.com/*';
-const MAX_BATCH_BYTES = 1200;
+const MAX_BATCH_BYTES = 4800;
+// 较长文本改用 POST，避免网址过长被拒绝。
+const MAX_GET_BYTES = 1200;
 const MAX_IN_FLIGHT = 3;
 let inFlight = 0;
 const waiting = [];
@@ -33,9 +35,10 @@ async function requestGoogle(text, engine, fetcher, shouldStart = () => true, on
     url.searchParams.set('sl', engine.source);
     url.searchParams.set('tl', engine.target);
     url.searchParams.set('dt', 't');
-    url.searchParams.set('q', text);
+    const post = new TextEncoder().encode(text).length > MAX_GET_BYTES;
+    if (!post) url.searchParams.set('q', text);
     let response;
-    try { response = await fetcher(url.href, {signal: AbortSignal.timeout(27000)}); }
+    try { response = await fetcher(url.href, {signal: AbortSignal.timeout(27000), ...(post ? {method: 'POST', body: new URLSearchParams({q: text})} : {})}); }
     catch (error) {
       throw new Error(`Google Translate connection failed: ${String(error?.message || error).slice(0, 160)}. Check network access; this unofficial endpoint may be unavailable.`);
     }

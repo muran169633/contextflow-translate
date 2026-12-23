@@ -23,6 +23,12 @@ export function modelPermission(settings) {
   return `${url.protocol}//${url.hostname}/*`;
 }
 
+// 本机模型通常逐个处理请求，并发只会让排队的请求超时。
+export function modelConcurrency(settings) {
+  try { return new URL(providerBase(settings)).protocol === 'http:' ? 1 : 3; }
+  catch { return 1; }
+}
+
 export function modelEndpoint(settings) {
   const provider = providerName(settings);
   if (provider === 'compatible') return providerBase(settings);
@@ -30,6 +36,22 @@ export function modelEndpoint(settings) {
   const model = String(settings.model || '').trim().replace(/^models\//, '');
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(model)) throw new Error('Enter a valid Gemini model ID.');
   return `${MODEL_BASE_URLS.gemini}/models/${model}:generateContent`;
+}
+
+// 提供免费额度的接口；模型和额度由服务商决定，用户仍需自行申请密钥。
+export const FREE_MODEL_PRESETS = Object.freeze([
+  {id: 'zhipu', name: '智谱 · GLM-4.7-Flash', aiProvider: 'compatible', endpoint: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4.7-flash', keyUrl: 'https://bigmodel.cn/usercenter/proj-mgmt/apikeys'},
+  {id: 'gemini', name: 'Gemini 3.5 Flash-Lite', aiProvider: 'gemini', endpoint: '', model: 'gemini-3.5-flash-lite', keyUrl: 'https://aistudio.google.com/apikey'},
+  {id: 'groq', name: 'Groq · GPT-OSS 20B', aiProvider: 'compatible', endpoint: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-20b', keyUrl: 'https://console.groq.com/keys'},
+  {id: 'openrouter', name: 'OpenRouter · Free', aiProvider: 'compatible', endpoint: 'https://openrouter.ai/api/v1', model: 'openrouter/free', keyUrl: 'https://openrouter.ai/settings/keys'}
+]);
+
+// 翻译不需要长时间推理；仅对文档明确支持的接口和模型降低推理量，避免超时。
+function reasoningOptions(settings, model) {
+  const {hostname} = new URL(providerBase(settings));
+  if (hostname === 'open.bigmodel.cn' && model === 'glm-4.7-flash') return {thinking: {type: 'disabled'}};
+  if (hostname === 'api.groq.com' && model.startsWith('openai/gpt-oss-')) return {reasoning_effort: 'low'};
+  return {};
 }
 
 export function buildModelRequest(messages, settings) {
@@ -52,7 +74,7 @@ export function buildModelRequest(messages, settings) {
     body = {model, max_tokens: 8192, system, messages: user.map(message => ({role: message.role, content: message.content}))};
   } else {
     if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-    body = {model, messages, temperature: 0.1, stream: false};
+    body = {model, messages, temperature: 0.1, stream: false, ...reasoningOptions(settings, model)};
   }
   return {url: modelEndpoint(settings), headers, body};
 }

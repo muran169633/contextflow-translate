@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 test('Kaggle 弹窗请求内容域权限并分别启动主页面和正文框架', async () => {
   const nodes=new Map();
-  for (const id of ['message','model','detail','start','continue','stop','clear','copy-discussion','settings','uiLanguage','provider','freeSource','freeTarget','free-controls','ai-controls','mymemory-info','google-info','google-web-info','youdao-info','microsoft-info','dynamicInfo','mode-bilingual','mode-original', 'kaggleInfo', 'autoSourceInfo', 'swapLanguages', 'libre-info', 'baidu-info', 'deepl-info', 'freeNote']) {
+  for (const id of ['message','model','detail','start','continue','stop','clear','copy-discussion','settings','uiLanguage','provider','freeSource','freeTarget','free-controls','ai-controls','mymemory-info','google-info','google-web-info', 'edge-web-info','youdao-info','microsoft-info','dynamicInfo','mode-bilingual','mode-original', 'kaggleInfo', 'autoSourceInfo', 'swapLanguages', 'libre-info', 'baidu-info', 'deepl-info', 'freeNote']) {
     nodes.set(id,{value:'',textContent:'',className:'',setAttribute(key,value){this[key]=value;},replaceChildren(){},addEventListener(_type,fn){this.handler=fn;}});
   }
   const store={settings:{model:''},translationEngine:{provider:'google-web',source:'en',target:'zh-CN'}};

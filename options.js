@@ -1,5 +1,5 @@
 import {DEFAULT_SETTINGS} from "./core.mjs";
-import {MODEL_BASE_URLS, buildModelRequest, modelPermission, providerBase, providerName} from "./model-adapters.mjs";
+import {FREE_MODEL_PRESETS, MODEL_BASE_URLS, buildModelRequest, modelPermission, providerBase, providerName} from "./model-adapters.mjs";
 import {setupLanguage, translate} from "./ui-language.mjs";
 import {localizeError} from "./i18n.mjs";
 import {DEFAULT_ENGINE, isValidMyMemoryEmail} from "./free-translate.mjs";
@@ -59,6 +59,15 @@ function settingsFromForm() {
     maxBlocks: Math.max(1, Math.min(150, Number.isFinite(maxBlocks) ? maxBlocks : 50))
   };
 }
+const serviceFields = {
+  mymemory: ["mymemoryEmail"], deepl: ["deeplKey"], google: ["googleTranslateKey"], microsoft: ["microsoftKey"],
+  youdao: ["youdaoAppKey", "youdaoAppSecret"], baidu: ["baiduAppId", "baiduAppSecret"]
+};
+function renderServiceBadges(settings) {
+  for (const [service, fields] of Object.entries(serviceFields)) {
+    $(`badge-${service}`).hidden = !fields.every(field => String(settings?.[field] || "").trim());
+  }
+}
 async function restore() {
   const data = await chrome.storage.local.get("settings");
   const s = {...DEFAULT_SETTINGS, ...(data.settings || {})};
@@ -72,6 +81,7 @@ async function restore() {
   $("review").checked = !!s.review;
   $("cache").checked = !!s.cache;
   $("dynamic").checked = !!s.dynamic;
+  renderServiceBadges(s);
 }
 async function saveAndMaybeTest(test, activate = false) {
   const save = $("save");
@@ -173,11 +183,35 @@ $("aiProvider").addEventListener("change", () => {
   rememberConnection();
   showConnection($("aiProvider").value);
 });
+function applyPreset(preset) {
+  rememberConnection();
+  const draft = connections[preset.aiProvider] || {};
+  // 更换服务商时清空旧密钥，避免把它发送给另一家服务。
+  const sameService = preset.aiProvider !== "compatible" || draft.endpoint === preset.endpoint;
+  connections[preset.aiProvider] = {endpoint: preset.endpoint, model: preset.model, apiKey: sameService ? draft.apiKey || "" : ""};
+  showConnection(preset.aiProvider);
+  const link = $("presetKeyLink");
+  link.hidden = false;
+  link.href = preset.keyUrl;
+  link.textContent = t("presetGetKey", {name: preset.name});
+  $("apiKey").focus();
+}
+$("freePresets").append(...FREE_MODEL_PRESETS.map(preset => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button";
+  button.textContent = preset.name;
+  button.addEventListener("click", () => applyPreset(preset));
+  return button;
+}));
 $("clearCache").addEventListener("click", async () => {
   try {
     await chrome.storage.local.remove("translationCache");
     status(t("cacheCleared"), "success");
   } catch (error) { status(String(error?.message || error), "error"); }
+});
+chrome.storage.onChanged?.addListener((changes, area) => {
+  if (area === "local" && changes.settings) renderServiceBadges(changes.settings.newValue);
 });
 void restore().then(() => {
   $("saveAndUseApi").disabled = false;

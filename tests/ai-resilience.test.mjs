@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
 const script = await readFile(new URL('../content.js', import.meta.url), 'utf8');
-async function run(count, respond) {
+async function run(count, respond, concurrency) {
   let listener;
   const requests = [], rendered = new Map();
   const element = () => ({dataset: {}, classList: {add() {}}, children: [], isConnected: true, setAttribute() {},
@@ -17,10 +17,10 @@ async function run(count, respond) {
   const chrome = {runtime: {onMessage: {addListener: fn => { listener = fn; }}, sendMessage: async message => {
     const texts = Array.from(message.entries, entry => entry.text);
     requests.push(texts);
-    return respond(texts) || {ok: true, translations: Object.fromEntries(message.entries.map(entry => [entry.id, `译 ${entry.text}`]))};
+    return await respond(texts) || {ok: true, translations: Object.fromEntries(message.entries.map(entry => [entry.id, `译 ${entry.text}`]))};
   }}};
   vm.runInNewContext(script, {document, chrome, getComputedStyle: () => ({visibility: 'visible', display: 'inline'})});
-  listener({type: 'CF_START', preferences: {maxBlocks: 50, messages: {}, engine: {provider: 'ai', source: 'en', target: 'zh-CN'}}}, {}, () => {});
+  listener({type: 'CF_START', preferences: {maxBlocks: 50, concurrency, messages: {}, engine: {provider: 'ai', source: 'en', target: 'zh-CN'}}}, {}, () => {});
   let status;
   do {
     await new Promise(resolve => setImmediate(resolve));
@@ -44,4 +44,21 @@ test('AI 批次漏译时逐段重试，仅问题段落失败，后续批次继�
 test('AI 连续三段失败后停止，避免持续计费', async () => {
   const {requests} = await run(300, () => ({ok: false, fatal: false, error: 'HTTP 400'}));
   assert.deepEqual(requests.map(texts => texts.length), [5, 1, 1, 1]);
+});
+
+test('远程 AI 接口最多三批并行，段落与译文保持对应', async () => {
+  let active = 0, peak = 0;
+  const {requests, rendered} = await run(50, () => {
+    peak = Math.max(peak, ++active);
+    return new Promise(resolve => setTimeout(() => { active--; resolve(null); }, 5));
+  }, 3);
+  assert.equal(peak, 3);
+  assert.equal(requests.length, 10);
+  for (let number = 1; number <= 50; number++) assert.equal(rendered.get(`Paragraph ${number}`), `译 Paragraph ${number}`);
+});
+
+test('扩展重新加载后，旧页面只尝试一次并提示刷新', async () => {
+  const {requests, rendered} = await run(20, () => { throw new Error('Extension context invalidated.'); });
+  assert.equal(requests.length, 1);
+  assert.match(rendered.get('Paragraph 1'), /requestFailed|refreshPage/);
 });

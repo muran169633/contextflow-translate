@@ -12,7 +12,7 @@ const results = $("results");
 const pages = $("pages");
 
 const providers = {
-  mymemory: "freeProvider", "google-web": "googleWebProvider", google: "Google Cloud Translation",
+  mymemory: "freeProvider", "google-web": "googleWebProvider", "edge-web": "edgeWebProvider", google: "Google Cloud Translation",
   "libre-local": "libreProvider", youdao: "youdaoProvider", microsoft: "microsoftProvider",
   deepl: "deeplProvider", baidu: "baiduProvider", ai: "aiProvider"
 };
@@ -106,6 +106,7 @@ async function readFile(file) {
   completed = 0;
   displayRows();
   renderControls();
+  $("file-name").textContent = file.name;
   report(t("documentReading"));
   try {
     const type = file.name.split(".").pop().toLowerCase();

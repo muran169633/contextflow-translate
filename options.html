@@ -9,53 +9,20 @@
 <body class="options-body">
   <div class="options-shell">
     <header class="top">
-      <div class="brand-row"><div class="brand-logo">CF</div><div><h1>ContextFlow Translate</h1><div class="version" data-i18n="optionsSubtitle">Connection and translation preferences</div></div></div>
-      <p data-i18n="optionsIntro">Bring your own model, translate in context, and build a terminology glossary.</p>
-    </header>
-    <main class="panel">
+      <img src="icons/48.png" width="38" height="38" alt="">
+      <div class="top-title"><h1>ContextFlow Translate</h1><p data-i18n="optionsIntro">Bring your own model, translate in context, and build a terminology glossary.</p></div>
       <div class="field"><label for="uiLanguage" data-i18n="language">Interface language</label><select id="uiLanguage"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ko">한국어</option></select></div>
-      <section>
-        <h2 class="section-heading" data-i18n="freeProvider">MyMemory · free</h2>
-        <div class="field"><label for="mymemoryEmail" data-i18n="freeEmail">MyMemory contact email (optional)</label><input id="mymemoryEmail" type="email" autocomplete="off" spellcheck="false"><small data-i18n="freeEmailHelp"></small></div>
-        <button class="button" id="saveMyMemoryEmail" type="button" data-i18n="saveFreeEmail">Save MyMemory email</button>
-      </section>
-      <hr>
-      <section>
-        <h2 class="section-heading">DeepL</h2>
-        <div class="field"><label for="deeplKey" data-i18n="deeplKey">DeepL API key</label><input id="deeplKey" type="password" autocomplete="new-password" spellcheck="false"><small data-i18n="deeplKeyHelp"></small></div>
-        <button class="button" id="saveDeepLKey" type="button" data-i18n="saveDeepLKey">Save DeepL key</button>
-      </section>
-      <hr>
-      <section>
-        <h2 class="section-heading">Google Cloud Translation</h2>
-        <div class="field"><label for="googleTranslateKey" data-i18n="googleKey">Google Cloud Translation API key</label><input id="googleTranslateKey" type="password" autocomplete="new-password" spellcheck="false"><small data-i18n="googleKeyHelp">Requires a Google Cloud project with the Translation API enabled and a billing account; charges may apply after the free credit.</small></div>
-        <button class="button" id="saveGoogleKey" type="button" data-i18n="saveGoogleKey">Save Google key</button>
-      </section>
-      <hr>
-      <section>
-        <h2 class="section-heading" data-i18n="microsoftProvider">Microsoft Translator</h2>
-        <div class="field"><label for="microsoftKey" data-i18n="microsoftKey">Microsoft Translator key</label><input id="microsoftKey" type="password" autocomplete="new-password" spellcheck="false"></div>
-        <div class="field"><label for="microsoftRegion" data-i18n="microsoftRegion">Azure region</label><input id="microsoftRegion" type="text" autocomplete="off" spellcheck="false" placeholder="eastus"><small data-i18n="microsoftKeyHelp"></small></div>
-        <button class="button" id="saveMicrosoftKey" type="button" data-i18n="saveMicrosoftKey">Save Microsoft credentials</button>
-      </section>
-      <hr>
-      <section>
-        <h2 class="section-heading" data-i18n="youdaoProvider">Youdao Cloud Translation</h2>
-        <div class="field"><label for="youdaoAppKey" data-i18n="youdaoAppKey">Application ID</label><input id="youdaoAppKey" type="text" autocomplete="off" spellcheck="false"></div>
-        <div class="field"><label for="youdaoAppSecret" data-i18n="youdaoAppSecret">Application secret</label><input id="youdaoAppSecret" type="password" autocomplete="new-password" spellcheck="false"><small data-i18n="youdaoKeyHelp"></small></div>
-        <button class="button" id="saveYoudaoKey" type="button" data-i18n="saveYoudaoKey">Save Youdao credentials</button>
-      </section>
-      <hr>
-      <section>
-        <h2 class="section-heading" data-i18n="baiduProvider">Baidu Translate</h2>
-        <div class="field"><label for="baiduAppId" data-i18n="baiduAppId">Baidu App ID</label><input id="baiduAppId" type="text" autocomplete="off" spellcheck="false"></div>
-        <div class="field"><label for="baiduAppSecret" data-i18n="baiduAppSecret">Baidu secret</label><input id="baiduAppSecret" type="password" autocomplete="new-password" spellcheck="false"><small data-i18n="baiduKeyHelp"></small></div>
-        <button class="button" id="saveBaiduKey" type="button" data-i18n="saveBaiduKey">Save Baidu credentials</button>
-      </section>
-      <hr>
-      <section id="model-connection">
+    </header>
+    <main>
+      <section class="card" id="model-connection">
         <h2 class="section-heading" data-i18n="connection">1. AI connection</h2>
         <p class="section-help" data-i18n="connectionHelp">OpenAI-compatible endpoints.</p>
+        <div class="presets">
+          <strong data-i18n="presetTitle">Start with a free quota</strong>
+          <div class="preset-list" id="freePresets"></div>
+          <small data-i18n="presetHelp"></small>
+          <a id="presetKeyLink" target="_blank" rel="noreferrer" hidden></a>
+        </div>
         <div class="field">
           <label for="aiProvider" data-i18n="aiApiType">Model API type</label>
           <select id="aiProvider">
@@ -85,8 +52,7 @@
         <button class="button primary" id="saveAndUseApi" type="button" data-i18n="saveAndUseApi" disabled>Save and use this API</button>
         <div id="apiConnectionStatus" class="message" role="status" hidden></div>
       </section>
-      <hr>
-      <section>
+      <section class="card">
         <h2 class="section-heading" data-i18n="quality">2. Translation quality</h2>
         <p class="section-help" data-i18n="qualityHelp"></p>
         <div class="form-grid">
@@ -145,13 +111,66 @@
           </label>
         </div>
       </section>
-      <div class="note" data-i18n="privacy"></div>
-      <div class="form-actions">
-        <button class="button primary" id="save" type="button" data-i18n="save">Save settings</button>
-        <button class="button" id="test" type="button" data-i18n="test">Save &amp; test API</button>
-        <button class="button danger" id="clearCache" type="button" data-i18n="clearCache">Clear cache</button>
+      <section class="card">
+        <h2 class="section-heading" data-i18n="servicesTitle">3. Translation services</h2>
+        <p class="section-help" data-i18n="servicesHelp">Only set up the services you use.</p>
+      <div class="services">
+      <details class="service">
+        <summary><span class="service-name" data-i18n="freeProvider">MyMemory · free</span><span class="service-badge" id="badge-mymemory" data-i18n="configured" hidden>Configured</span></summary>
+        <div class="service-content">
+        <div class="field"><label for="mymemoryEmail" data-i18n="freeEmail">MyMemory contact email (optional)</label><input id="mymemoryEmail" type="email" autocomplete="off" spellcheck="false"><small data-i18n="freeEmailHelp"></small></div>
+        <button class="button" id="saveMyMemoryEmail" type="button" data-i18n="saveFreeEmail">Save MyMemory email</button>
+        </div>
+      </details>
+      <details class="service">
+        <summary><span class="service-name">DeepL</span><span class="service-badge" id="badge-deepl" data-i18n="configured" hidden>Configured</span></summary>
+        <div class="service-content">
+        <div class="field"><label for="deeplKey" data-i18n="deeplKey">DeepL API key</label><input id="deeplKey" type="password" autocomplete="new-password" spellcheck="false"><small data-i18n="deeplKeyHelp"></small></div>
+        <button class="button" id="saveDeepLKey" type="button" data-i18n="saveDeepLKey">Save DeepL key</button>
+        </div>
+      </details>
+      <details class="service">
+        <summary><span class="service-name">Google Cloud Translation</span><span class="service-badge" id="badge-google" data-i18n="configured" hidden>Configured</span></summary>
+        <div class="service-content">
+        <div class="field"><label for="googleTranslateKey" data-i18n="googleKey">Google Cloud Translation API key</label><input id="googleTranslateKey" type="password" autocomplete="new-password" spellcheck="false"><small data-i18n="googleKeyHelp">Requires a Google Cloud project with the Translation API enabled and a billing account; charges may apply after the free credit.</small></div>
+        <button class="button" id="saveGoogleKey" type="button" data-i18n="saveGoogleKey">Save Google key</button>
+        </div>
+      </details>
+      <details class="service">
+        <summary><span class="service-name" data-i18n="microsoftProvider">Microsoft Translator</span><span class="service-badge" id="badge-microsoft" data-i18n="configured" hidden>Configured</span></summary>
+        <div class="service-content">
+        <div class="field"><label for="microsoftKey" data-i18n="microsoftKey">Microsoft Translator key</label><input id="microsoftKey" type="password" autocomplete="new-password" spellcheck="false"></div>
+        <div class="field"><label for="microsoftRegion" data-i18n="microsoftRegion">Azure region</label><input id="microsoftRegion" type="text" autocomplete="off" spellcheck="false" placeholder="eastus"><small data-i18n="microsoftKeyHelp"></small></div>
+        <button class="button" id="saveMicrosoftKey" type="button" data-i18n="saveMicrosoftKey">Save Microsoft credentials</button>
+        </div>
+      </details>
+      <details class="service">
+        <summary><span class="service-name" data-i18n="youdaoProvider">Youdao Cloud Translation</span><span class="service-badge" id="badge-youdao" data-i18n="configured" hidden>Configured</span></summary>
+        <div class="service-content">
+        <div class="field"><label for="youdaoAppKey" data-i18n="youdaoAppKey">Application ID</label><input id="youdaoAppKey" type="text" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="youdaoAppSecret" data-i18n="youdaoAppSecret">Application secret</label><input id="youdaoAppSecret" type="password" autocomplete="new-password" spellcheck="false"><small data-i18n="youdaoKeyHelp"></small></div>
+        <button class="button" id="saveYoudaoKey" type="button" data-i18n="saveYoudaoKey">Save Youdao credentials</button>
+        </div>
+      </details>
+      <details class="service">
+        <summary><span class="service-name" data-i18n="baiduProvider">Baidu Translate</span><span class="service-badge" id="badge-baidu" data-i18n="configured" hidden>Configured</span></summary>
+        <div class="service-content">
+        <div class="field"><label for="baiduAppId" data-i18n="baiduAppId">Baidu App ID</label><input id="baiduAppId" type="text" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="baiduAppSecret" data-i18n="baiduAppSecret">Baidu secret</label><input id="baiduAppSecret" type="password" autocomplete="new-password" spellcheck="false"><small data-i18n="baiduKeyHelp"></small></div>
+        <button class="button" id="saveBaiduKey" type="button" data-i18n="saveBaiduKey">Save Baidu credentials</button>
+        </div>
+      </details>
       </div>
-      <div id="message" class="message" role="status" data-i18n="optionsHint"></div>
+      </section>
+      <div class="note" data-i18n="privacy"></div>
+      <div class="action-bar">
+        <div id="message" class="message" role="status" data-i18n="optionsHint"></div>
+        <div class="form-actions">
+          <button class="button primary" id="save" type="button" data-i18n="save">Save settings</button>
+          <button class="button" id="test" type="button" data-i18n="test">Save &amp; test API</button>
+          <button class="button danger" id="clearCache" type="button" data-i18n="clearCache">Clear cache</button>
+        </div>
+      </div>
     </main>
   </div>
   <script type="module" src="options.js"></script>

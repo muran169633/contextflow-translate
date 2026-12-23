@@ -8,88 +8,104 @@
 </head>
 <body class="popup-body">
   <header class="popup-header">
-    <div class="popup-brand"><div class="popup-logo" aria-hidden="true">✦</div><div><h1>ContextFlow</h1><div class="popup-kicker" data-i18n="popupSubtitle">Bilingual translator</div></div></div>
+    <img class="popup-logo" src="icons/48.png" width="30" height="30" alt="">
+    <div class="popup-brand"><h1>ContextFlow</h1><div class="popup-kicker" data-i18n="popupSubtitle">Bilingual translator</div></div>
     <img class="header-mascot" src="assets/mascot-starlight.png" alt="" aria-hidden="true">
+    <button type="button" class="settings-link" id="settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h7M17 7.5h3M4 16.5h3M13 16.5h7"/><circle cx="14" cy="7.5" r="2.7"/><circle cx="10" cy="16.5" r="2.7"/></svg> <span data-i18n="settings">Settings</span></button>
   </header>
   <main class="popup-main">
     <section class="popup-card" aria-label="Translation">
-      <div class="card-heading"><div class="section-icon" aria-hidden="true">✳</div><div><strong data-i18n="engineTitle">Translation engine</strong><p data-i18n="engineSubtitle">Choose how to translate</p></div><span class="heading-number" aria-hidden="true">01</span></div>
-      <div class="field"><label for="provider" data-i18n="provider">Provider</label><select id="provider" disabled>
-        <option value="google-web" data-i18n="googleWebProvider">Google Translate · free (unofficial)</option>
-        <option value="mymemory" data-i18n="freeProvider">MyMemory · free</option>
-        <option value="libre-local" data-i18n="libreProvider">LibreTranslate · local</option>
-        <option value="deepl" data-i18n="deeplProvider">DeepL · Developer trial</option>
-        <option value="baidu" data-i18n="baiduProvider">Baidu Translate</option>
-        <option value="microsoft" data-i18n="microsoftProvider">Microsoft Translator</option>
-        <option value="google">Google Cloud Translation</option>
-        <option value="youdao" data-i18n="youdaoProvider">Youdao Cloud Translation</option>
-        <option value="ai" data-i18n="aiProvider">Your AI model</option>
-      </select></div>
+      <div class="field">
+        <div class="label-row"><label for="provider" data-i18n="provider">Provider</label><a class="custom-api-link" href="options.html#model-connection" target="_blank" rel="noopener" data-i18n="addCustomApi">Add your own API</a></div>
+        <select id="provider" disabled>
+        <optgroup data-i18n-label="groupFree" label="No key">
+          <option value="google-web" data-i18n="googleWebProvider">Google Translate · free (unofficial)</option>
+          <option value="edge-web" data-i18n="edgeWebProvider">Microsoft Edge Translate · no key (unofficial)</option>
+          <option value="mymemory" data-i18n="freeProvider">MyMemory · free</option>
+          <option value="libre-local" data-i18n="libreProvider">LibreTranslate · local</option>
+        </optgroup>
+        <optgroup data-i18n-label="groupAi" label="AI model">
+          <option value="ai" data-i18n="aiProvider">Your AI model</option>
+        </optgroup>
+        <optgroup data-i18n-label="groupKey" label="API key required">
+          <option value="deepl" data-i18n="deeplProvider">DeepL · Developer trial</option>
+          <option value="baidu" data-i18n="baiduProvider">Baidu Translate</option>
+          <option value="microsoft" data-i18n="microsoftProvider">Microsoft Translator</option>
+          <option value="google">Google Cloud Translation</option>
+          <option value="youdao" data-i18n="youdaoProvider">Youdao Cloud Translation</option>
+        </optgroup>
+      </select>
+      </div>
       <div id="free-controls">
-        <div class="language-pair"><div class="field"><label for="freeSource" data-i18n="source">Source language</label><select id="freeSource" disabled></select></div><button type="button" class="pair-arrow" id="swapLanguages" disabled><span aria-hidden="true">⇄</span><span class="sr-only" data-i18n="swapLanguages">Swap languages</span></button><div class="field"><label for="freeTarget" data-i18n="target">Target language</label><select id="freeTarget" disabled></select></div></div>
+        <div class="language-pair"><div class="field"><label for="freeSource" data-i18n="source">Source language</label><select id="freeSource" disabled></select></div><button type="button" class="pair-arrow" id="swapLanguages" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h15M15.5 5l3.5 3.5L15.5 12M20 15.5H5M8.5 12L5 15.5 8.5 19"/></svg><span class="sr-only" data-i18n="swapLanguages">Swap languages</span></button><div class="field"><label for="freeTarget" data-i18n="target">Target language</label><select id="freeTarget" disabled></select></div></div>
         <p class="provider-privacy" id="autoSourceInfo" data-i18n="autoSourceNote" hidden></p>
-        <div id="deepl-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="deeplNote"></span></div><details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="deeplPrivacy"></p><a class="provider-link" href="https://support.deepl.com/hc/en-us/articles/360021200939-DeepL-API-plans" target="_blank" rel="noreferrer" data-i18n="deeplPricing"></a></details></div>
-        <div id="libre-info" hidden><p class="provider-privacy" data-i18n="libreNote">Requires a locally running LibreTranslate server at 127.0.0.1:5000 with the language models installed. No API key is required; translation speed and quality depend on your machine and models.</p></div>
-        <div id="baidu-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="baiduNote"></span></div><p class="provider-privacy" data-i18n="baiduPrivacy"></p><a class="provider-link" href="https://fanyi-api.baidu.com/product/112" target="_blank" rel="noreferrer" data-i18n="baiduPricing">Baidu pricing</a></div>
+        <div id="deepl-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="deeplNote"></span></div><details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p><p class="provider-privacy" data-i18n="deeplPrivacy"></p><a class="provider-link" href="https://support.deepl.com/hc/en-us/articles/360021200939-DeepL-API-plans" target="_blank" rel="noreferrer" data-i18n="deeplPricing"></a></details></div>
+        <div id="libre-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="libreNote"></span></div><details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p></details></div>
+        <div id="baidu-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="baiduNote"></span></div><details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p><p class="provider-privacy" data-i18n="baiduPrivacy"></p><a class="provider-link" href="https://fanyi-api.baidu.com/product/112" target="_blank" rel="noreferrer" data-i18n="baiduPricing">Baidu pricing</a></details></div>
         <div id="mymemory-info"><div class="provider-note"><span class="note-dot"></span><span id="freeNote" data-i18n="freeNote">No account required. Anonymous use is limited to 5,000 characters per day.</span></div>
-          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary>
+          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p>
           <p class="provider-privacy" data-i18n="freePrivacy">Text is sent to MyMemory, which may retain and share it with service partners. Avoid confidential content.</p>
           <a class="provider-link" href="https://mymemory.translated.net/terms-and-conditions" target="_blank" rel="noreferrer" data-i18n="providerTerms">Provider terms &amp; privacy</a>
           </details>
         </div>
         <div id="google-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="googleNote">Requires a Google Cloud API key and billing account. Usage beyond the free credit can incur charges.</span></div>
-          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary>
+          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p>
           <p class="provider-privacy" data-i18n="googlePrivacy">Selected text is sent to Google Cloud Translation. Add the key in Settings.</p>
           <a class="provider-link" href="https://cloud.google.com/translate/pricing" target="_blank" rel="noreferrer" data-i18n="googlePricing">Google pricing</a>
           </details>
         </div>
         <div id="google-web-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="googleWebNote">No key required. This unofficial endpoint can be throttled or stop working.</span></div>
-          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary>
+          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p>
           <p class="provider-privacy" data-i18n="googleWebPrivacy">Selected text is sent to Google Translate. This endpoint is not an officially supported API.</p>
           <p class="provider-privacy" data-i18n="googleWebQuantum"></p>
           </details>
         </div>
+        <div id="edge-web-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="edgeWebNote"></span></div>
+          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p>
+          <p class="provider-privacy" data-i18n="edgeWebPrivacy"></p>
+          </details>
+        </div>
         <div id="youdao-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="youdaoNote"></span></div>
-          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary>
+          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p>
           <p class="provider-privacy" data-i18n="youdaoPrivacy"></p>
           <a class="provider-link" href="https://ai.youdao.com/new/product-fanyi-text.s" target="_blank" rel="noreferrer" data-i18n="youdaoPricing"></a>
           </details>
         </div>
         <div id="microsoft-info" hidden><div class="provider-note"><span class="note-dot"></span><span data-i18n="microsoftNote"></span></div>
-          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary>
+          <details class="provider-details"><summary data-i18n="providerDetails">Service details and privacy</summary><p class="provider-privacy" data-i18n="notSupportedFree"></p>
           <p class="provider-privacy" data-i18n="microsoftPrivacy"></p>
           <a class="provider-link" href="https://azure.microsoft.com/en-us/pricing/details/cognitive-services/translator/" target="_blank" rel="noreferrer" data-i18n="microsoftPricing"></a>
           </details>
         </div>
-        <p class="provider-privacy" data-i18n="notSupportedFree">This translation does not use context, glossaries, or second-pass review.</p>
       </div>
-      <a class="custom-api-link" href="options.html#model-connection" target="_blank" rel="noopener" data-i18n="addCustomApi">Add your own API</a>
       <div id="ai-controls" hidden><div class="model-line"><span data-i18n="activeModel">Active AI model</span><strong id="model" data-i18n="loading">Loading…</strong><span id="detail"></span></div><p class="provider-privacy" data-i18n="aiNote">Configure your model and endpoint in Settings.</p></div>
       <p class="provider-privacy" id="kaggleInfo" data-i18n="kaggleAccess" hidden></p>
-      <button type="button" class="button primary popup-primary" id="start" disabled><span class="primary-spark" aria-hidden="true">✦</span><span data-i18n="start">Translate page</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+      <button type="button" class="button primary popup-primary" id="start" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.5l1.9 5.6 5.6 1.9-5.6 1.9L11 18.5l-1.9-5.6L3.5 11l5.6-1.9zM18.5 15.5v5M16 18h5"/></svg><span data-i18n="start">Translate page</span></button>
+      <div class="run-actions">
+        <button type="button" class="button" id="stop"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg><span data-i18n="stop">Stop</span></button>
+        <button type="button" class="button" id="clear"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 19.5h10M14.5 5.200l5 5a1.5 1.5 0 010 2.100l-7.200 7.200H8.5l-4-4a1.5 1.5 0 010-2.100l7.9-8.200a1.5 1.5 0 012.100 0zM8.5 9.200l7 7"/></svg><span data-i18n="clear">Remove translations</span></button>
+      </div>
+      <button type="button" class="button quiet" id="continue" data-i18n="continueTranslation" disabled>Translate new or unfinished content</button>
       <div id="message" class="message" role="status" data-i18n="popupHint">Page content is not sent until you click Translate.</div>
-      <div class="display-label" id="display-label" data-i18n="displayMode">Page display</div>
+    </section>
+    <div class="display-row">
+      <span class="display-label" id="display-label" data-i18n="displayMode">Page display</span>
       <div class="display-switch" role="group" aria-labelledby="display-label">
         <button type="button" class="display-option" id="mode-bilingual" aria-pressed="true" data-i18n="displayBilingual">Bilingual</button>
         <button type="button" class="display-option" id="mode-original" aria-pressed="false" data-i18n="displayOriginal">Original</button>
       </div>
-    </section>
-    <section class="popup-card tools-card">
-      <div class="card-heading"><div class="section-icon peach" aria-hidden="true">≡</div><div><strong data-i18n="toolsTitle">Page tools</strong><p data-i18n="toolsSubtitle">Keep what matters</p></div><span class="heading-number" aria-hidden="true">02</span></div>
-      <div class="tool-actions">
-        <button type="button" class="button tool-button" id="copy-discussion"><span class="tool-glyph" aria-hidden="true">▤</span><span data-i18n="copy">Copy discussion</span></button>
-        <button type="button" class="button" id="stop" data-i18n="stop">Stop</button>
-        <button type="button" class="button" id="clear" data-i18n="clear">Remove translations</button>
-      </div>
-      <button type="button" class="button tool-button" id="document-translation"><span class="tool-glyph" aria-hidden="true">▧</span><span data-i18n="documentTranslate">Document translation</span></button>
-      <button type="button" class="button" id="continue" data-i18n="continueTranslation" disabled>Translate new or unfinished content</button>
-    </section>
-    <details class="usage-details"><summary data-i18n="usageDetails">Translation behavior and shortcuts</summary>
-      <p class="provider-privacy" data-i18n="displayShortcut">Alt+Shift+Y switches the display; customize it in browser extension shortcuts.</p>
-      <p class="provider-privacy" id="dynamicInfo"></p>
-    </details>
-    <div class="popup-bottom"><div class="field language-field"><label for="uiLanguage" data-i18n="language">Interface language</label><select id="uiLanguage"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ko">한국어</option></select></div><button type="button" class="settings-link" id="settings"><span>⚙</span> <span data-i18n="settings">Settings</span></button></div>
-    <footer class="popup-footer"><span>CONTEXTFLOW</span><span data-i18n="original">Original text stays intact.</span></footer>
+    </div>
+    <div class="tool-actions">
+      <button type="button" class="button" id="document-translation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.5H7a2 2 0 00-2 2v13a2 2 0 002 2h10a2 2 0 002-2V9zM13.5 3.5V9H19M8.5 13h7M8.5 16.5h4.5"/></svg><span data-i18n="documentTranslate">Document translation</span></button>
+      <button type="button" class="button" id="copy-discussion"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 01-10.9 6.700L4 20l1.800-5.100A7.5 7.5 0 1120 11.5zM9 10h7M9 13.5h4.5"/></svg><span data-i18n="copy">Copy discussion</span></button>
+    </div>
+    <div class="popup-bottom">
+      <details class="usage-details"><summary data-i18n="usageDetails">Translation behavior and shortcuts</summary>
+        <p class="provider-privacy" data-i18n="displayShortcut">Alt+Shift+Y switches the display; customize it in browser extension shortcuts.</p>
+        <p class="provider-privacy" id="dynamicInfo"></p>
+      </details>
+      <label class="sr-only" for="uiLanguage" data-i18n="language">Interface language</label><select id="uiLanguage"><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="de">Deutsch</option><option value="ko">한국어</option></select>
+    </div>
   </main>
   <script type="module" src="popup.js"></script>
 </body>

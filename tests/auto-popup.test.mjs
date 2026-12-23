@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 test('可选择自动源语言，切换 MyMemory 时清楚提示使用英语',async()=>{
   const nodes=new Map();
-  for(const id of ['message','model','detail','start','continue','stop','clear','copy-discussion','settings','uiLanguage','provider','freeSource','freeTarget','free-controls','ai-controls','mymemory-info','google-info','google-web-info','youdao-info','microsoft-info','dynamicInfo','mode-bilingual','mode-original','kaggleInfo','autoSourceInfo', 'swapLanguages', 'libre-info', 'baidu-info', 'deepl-info', 'freeNote']) {
+  for(const id of ['message','model','detail','start','continue','stop','clear','copy-discussion','settings','uiLanguage','provider','freeSource','freeTarget','free-controls','ai-controls','mymemory-info','google-info','google-web-info', 'edge-web-info','youdao-info','microsoft-info','dynamicInfo','mode-bilingual','mode-original','kaggleInfo','autoSourceInfo', 'swapLanguages', 'libre-info', 'baidu-info', 'deepl-info', 'freeNote']) {
     nodes.set(id,{value:'',textContent:'',className:'',setAttribute(){},replaceChildren(...children){this.options=children;},addEventListener(_type,fn){this.handler=fn;}});
   }
   const store={settings:{model:''},translationEngine:{provider:'google-web',source:'en',target:'zh-CN'}};

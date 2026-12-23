@@ -14,7 +14,7 @@ test('悬浮按钮只在点击时请求翻译，可以关闭并显示错误', as
     return {dataset: {}, children: [], isConnected: true, attributes: {}, setAttribute(key, value) { this.attributes[key] = value; },
       append(...nodes) { this.children.push(...nodes); }, remove() { this.isConnected = false; }, addEventListener(_type, fn) { this.handler = fn; }};
   }
-  const document = {body: {appendChild(node) { appended.push(node); }}, getElementById: id => appended.find(node => node.id === id) || null, createElement: element};
+  const document = {querySelectorAll: () => [], body: {appendChild(node) { appended.push(node); }}, getElementById: id => appended.find(node => node.id === id) || null, createElement: element};
   const chrome = {runtime: {onMessage: {addListener: fn => { listener = fn; }}, sendMessage: message => { sent++; assert.equal(message.type, 'CF_QUICK_START'); return new Promise(resolve => { finishRequest = resolve; }); }}};
   vm.runInNewContext(script, {document, chrome});
   let response;
@@ -50,7 +50,7 @@ test('拖动及键盘移动悬浮按钮，限制在视口并避免误触翻译',
       getBoundingClientRect() { return {left: parseFloat(properties.left ?? '16'), top: parseFloat(properties.top ?? '240'), width: 120, height: 40}; },
       setPointerCapture(id) { this.captured = id; }, addEventListener(type, fn) { listeners[type] = fn; }, listeners, properties};
   }
-  const document = {body: {appendChild(node) { controls.push(node); }}, getElementById: () => null, createElement: element};
+  const document = {querySelectorAll: () => [], body: {appendChild(node) { controls.push(node); }}, getElementById: () => null, createElement: element};
   const chrome = {runtime: {onMessage: {addListener: fn => { listener = fn; }}, sendMessage: async () => { sent++; return {ok: true}; }}};
   const context = {...viewport, document, chrome};
   vm.runInNewContext(script, context);

@@ -27,6 +27,12 @@ A Chrome / Edge Manifest V3 bilingual webpage translation extension. Choose MyMe
   Availability and quality depend on the language pair and the provider.
 - An optional Google Translate web endpoint that needs no API key. This is an
   unofficial integration and can be rate-limited, changed, or unavailable.
+- An optional Microsoft Edge Translate web endpoint that needs no API key, with
+  per-paragraph language detection. Like the Google web endpoint, it is an
+  unofficial integration and can be rate-limited, changed, or unavailable.
+- Presets in Settings for AI services that offer free quotas: Zhipu GLM-4.7-Flash,
+  Gemini 3.5 Flash-Lite, Groq and OpenRouter. Each needs your own key; the
+  provider sets the limits and may change them.
 - Local LibreTranslate needs no API key, but requires a separately installed and
   running local server with the needed language models.
 - Baidu general text translation uses your own App ID and secret. The standard
@@ -38,12 +44,15 @@ A Chrome / Edge Manifest V3 bilingual webpage translation extension. Choose MyMe
 - Google Cloud Translation Basic for standard translation without an LLM; a
   Google Cloud API key and billing account are required.
 - AI translation in groups of five paragraphs, including title, article opening
-  and adjacent-paragraph context. MyMemory and Youdao send paragraphs
-  individually, with up to three paragraphs in flight. The Google web endpoint
-  can combine up to five short paragraphs, with up to three batches in flight.
+  and adjacent-paragraph context, with up to three groups in flight (one for
+  local HTTP model servers). MyMemory and Youdao send paragraphs individually,
+  with up to three in flight. The Google web endpoint combines up to ten
+  paragraphs per request, with up to three requests in flight.
 - The current viewport is selected and translated first, including when a page
-  exceeds the per-run paragraph limit. Microsoft and Google Cloud send up to
-  two batches of five paragraphs concurrently; AI batches remain sequential.
+  exceeds the per-run paragraph limit. Microsoft, Google Cloud and DeepL send
+  up to two batches of ten paragraphs concurrently.
+- Inline code and formulas are kept as rendered on the page. Reference lists,
+  menus and page-level headers and footers are not translated.
 - OpenAI-compatible `chat/completions` API with an arbitrary HTTPS base URL, including many personal API gateways; local HTTP model servers on `localhost` / `127.0.0.1`.
 - Native Google Gemini `generateContent` and Anthropic Claude Messages APIs.
   Each API type stores its own model name and key separately.

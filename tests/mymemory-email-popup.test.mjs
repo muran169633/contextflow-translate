@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 test('弹窗说明已设置邮箱，但不向网页脚本传递邮箱', async()=>{
   const nodes=new Map();
-  for (const id of ['message','model','detail','start','continue','stop','clear','copy-discussion','settings','uiLanguage','provider','freeSource','freeTarget','free-controls','ai-controls','mymemory-info','google-info','google-web-info','youdao-info','microsoft-info','dynamicInfo','mode-bilingual','mode-original','kaggleInfo','autoSourceInfo','swapLanguages','libre-info','baidu-info', 'deepl-info','freeNote']) {
+  for (const id of ['message','model','detail','start','continue','stop','clear','copy-discussion','settings','uiLanguage','provider','freeSource','freeTarget','free-controls','ai-controls','mymemory-info','google-info','google-web-info', 'edge-web-info','youdao-info','microsoft-info','dynamicInfo','mode-bilingual','mode-original','kaggleInfo','autoSourceInfo','swapLanguages','libre-info','baidu-info', 'deepl-info','freeNote']) {
     nodes.set(id,{value:'',textContent:'',className:'',setAttribute(){},replaceChildren(){},addEventListener(_type,fn){this.handler=fn;}});
   }
   const store={settings:{model:'',mymemoryEmail:'reader@example.com'},translationEngine:{provider:'mymemory',source:'en',target:'zh-CN'},uiLanguage:'zh-CN'};

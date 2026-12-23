@@ -3,16 +3,17 @@ import {
   makeTranslationMessages, makeReviewMessages,
   parseModelTranslations, normalizeEntries
 } from "./core.mjs";
-import {LANGUAGE_CODES, normalizeEngine, supportsAutoSource, translateFree} from "./free-translate.mjs";
+import {LANGUAGE_CODES, isProvider, normalizeEngine, supportsAutoSource, translateFree} from "./free-translate.mjs";
 import {translateGoogle} from "./google-translate.mjs";
 import {translateGoogleWeb} from "./google-web-translate.mjs";
+import {translateEdgeWeb} from "./edge-web-translate.mjs";
 import {translateYoudao} from "./youdao-translate.mjs";
 import {translateMicrosoft} from "./microsoft-translate.mjs";
 import {translateLibreLocal} from "./libre-local.mjs";
 import {translateDeepL} from "./deepl-translate.mjs";
 import {translateBaidu} from "./baidu-translate.mjs";
 import {KAGGLE_NOTEBOOK_ORIGIN, isKaggleNotebook, sendToKaggleNotebook} from "./kaggle-frames.mjs";
-import {buildModelRequest, modelEndpoint, modelPermission, parseModelResponse, providerName} from "./model-adapters.mjs";
+import {buildModelRequest, modelConcurrency, modelEndpoint, modelPermission, parseModelResponse, providerName} from "./model-adapters.mjs";
 import {createRetryFetch} from "./fetch-retry.mjs";
 import {translationOrigin} from "./translation-access.mjs";
 import {contentMessages, resolveLanguage, translate} from "./i18n.mjs";
@@ -67,7 +68,7 @@ async function quickTranslate(tab) {
     const origin = translationOrigin(engine.provider, settings);
     if (!await chrome.permissions.contains({origins: [origin]})) throw new Error(translate(language, "quickAuthorize"));
     if (isKaggleNotebook(tab.url) && !await chrome.permissions.contains({permissions: ["webNavigation"], origins: [KAGGLE_NOTEBOOK_ORIGIN]})) throw new Error(translate(language, "kagglePermission"));
-    const message = {type: "CF_START", preferences: {engine, target: settings.target, documentTitle: tab.title || "", maxBlocks: settings.maxBlocks, dynamic: settings.dynamic, messages: contentMessages(language)}};
+    const message = {type: "CF_START", preferences: {engine, target: settings.target, documentTitle: tab.title || "", maxBlocks: settings.maxBlocks, dynamic: settings.dynamic, concurrency: modelConcurrency(settings), messages: contentMessages(language)}};
     const result = await chrome.tabs.sendMessage(tab.id, message, {frameId: 0});
     if (!result?.ok) throw new Error(translate(language, "quickError"));
     if (isKaggleNotebook(tab.url)) {
@@ -152,7 +153,8 @@ function safeContext(context) {
   };
 }
 
-const modelFetch = createRetryFetch();
+// 免费 AI 额度通常按分钟限流，等待时间比机器翻译更长。
+const modelFetch = createRetryFetch({delays: [2000, 8000, 15000], maxWait: 25000});
 const machineFetch = createRetryFetch({retryTimeout: true});
 // 免密钥服务的 429 通常表示 IP 限流或当日额度用尽，立即重试只会加重限制。
 const publicFetch = createRetryFetch({retryTimeout: true, retryRateLimit: false});
@@ -257,7 +259,7 @@ async function storeCache(keys, entries, translations, reviewed) {
 async function translationWithCache(entries, context, force = false, forceAi = false, requestedEngine = null, allowCache = true) {
   const settings = await readSettings();
   const {translationEngine} = await chrome.storage.local.get("translationEngine");
-  if (requestedEngine && (!['mymemory', 'google-web', 'google', 'youdao', 'microsoft', 'libre-local', 'baidu', 'deepl', 'ai'].includes(requestedEngine.provider) || !(LANGUAGE_CODES.includes(requestedEngine.source) || (requestedEngine.source === 'auto' && supportsAutoSource(requestedEngine.provider))) || !LANGUAGE_CODES.includes(requestedEngine.target))) {
+  if (requestedEngine && (!isProvider(requestedEngine.provider) || !(LANGUAGE_CODES.includes(requestedEngine.source) || (requestedEngine.source === 'auto' && supportsAutoSource(requestedEngine.provider))) || !LANGUAGE_CODES.includes(requestedEngine.target))) {
     throw new Error("Invalid translation engine selection.");
   }
   const engine = forceAi ? normalizeEngine({provider: "ai"}) : normalizeEngine(requestedEngine || translationEngine, !!String(settings.model || "").trim());
@@ -295,10 +297,10 @@ async function translationWithCache(entries, context, force = false, forceAi = f
   let translations;
   let reviewed = false;
   let reviewWarning = "";
-  if (["mymemory", "google-web", "google", "youdao", "microsoft", "libre-local", "baidu", "deepl"].includes(engine.provider)) {
+  if (machine) {
     try {
       if (!await chrome.permissions.contains({origins: [url]})) throw new Error("Translation provider host access is not granted.");
-      translations = engine.provider === "deepl" ? await translateDeepL(pendingEntries, engine, settings.deeplKey, machineFetch) : engine.provider === "baidu" ? await translateBaidu(pendingEntries, engine, settings.baiduAppId, settings.baiduAppSecret, {fetcher: baiduFetch}) : engine.provider === "libre-local" ? await translateLibreLocal(pendingEntries, engine, machineFetch) : engine.provider === "microsoft" ? await translateMicrosoft(pendingEntries, engine, settings.microsoftKey, settings.microsoftRegion, machineFetch) : engine.provider === "youdao" ? await translateYoudao(pendingEntries, engine, settings.youdaoAppKey, settings.youdaoAppSecret, youdaoFetch) : engine.provider === "google" ? await translateGoogle(pendingEntries, engine, settings.googleTranslateKey, machineFetch) : engine.provider === "google-web" ? await translateGoogleWebShared(pendingEntries, engine, pendingKeys, force) : await translateFree(pendingEntries, engine, publicFetch, {email: settings.mymemoryEmail});
+      translations = engine.provider === "deepl" ? await translateDeepL(pendingEntries, engine, settings.deeplKey, machineFetch) : engine.provider === "baidu" ? await translateBaidu(pendingEntries, engine, settings.baiduAppId, settings.baiduAppSecret, {fetcher: baiduFetch}) : engine.provider === "libre-local" ? await translateLibreLocal(pendingEntries, engine, machineFetch) : engine.provider === "microsoft" ? await translateMicrosoft(pendingEntries, engine, settings.microsoftKey, settings.microsoftRegion, machineFetch) : engine.provider === "youdao" ? await translateYoudao(pendingEntries, engine, settings.youdaoAppKey, settings.youdaoAppSecret, youdaoFetch) : engine.provider === "google" ? await translateGoogle(pendingEntries, engine, settings.googleTranslateKey, machineFetch) : engine.provider === "edge-web" ? await translateEdgeWeb(pendingEntries, engine, publicFetch) : engine.provider === "google-web" ? await translateGoogleWebShared(pendingEntries, engine, pendingKeys, force) : await translateFree(pendingEntries, engine, publicFetch, {email: settings.mymemoryEmail});
     } catch (error) {
       if (error.fatal !== false) error.fatal = true;
       throw error;

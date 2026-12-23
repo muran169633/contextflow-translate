@@ -171,7 +171,7 @@ export function parseModelTranslations(output, expectedIds) {
 }
 
 export function normalizeEntries(items) {
-  if (!Array.isArray(items) || !items.length || items.length > 6) throw new Error("Batch size must be between 1 and 6.");
+  if (!Array.isArray(items) || !items.length || items.length > 12) throw new Error("Batch size must be between 1 and 12.");
   const seen = new Set();
   return items.map(row => {
     const id = typeof row?.id === "string" ? row.id.trim() : "";

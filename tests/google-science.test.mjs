@@ -29,11 +29,12 @@ test('Google 翻译前保护行内公式，并在译文中恢复原始 LaTeX',as
   assert.doesNotMatch(page.getRequest().entries[0].text,/Q²T/);
   assert.equal(page.getRendered().children[1].textContent,'每次运行的成本是 $Q^2 T$。');
 });
-test('翻译服务破坏公式标记时显示失败，不展示损坏的译文',async () => {
-  const page=setup(() => '公式已丢失。');
+test('翻译服务破坏公式标记时，改用公式原文重新翻译该段',async () => {
+  const page=setup(text => /CFKEEP/.test(text) ? '标记已丢失。' : `译文：${text}`);
   await new Promise(resolve => setImmediate(resolve));
-  assert.match(page.getRendered().children[1].textContent,/could not preserve inline code or formulas/);
-  assert.match(page.getToast().textContent,/0 translated, 1 failed/);
+  assert.doesNotMatch(page.getRequest().entries[0].text,/CFKEEP/);
+  assert.match(page.getRendered().children[1].textContent,/^译文：The cost is .*per shot/);
+  assert.match(page.getToast().textContent,/1 translated, 0 failed/);
 });
 
 test('量子电路页面只在相关段落中消歧 shot 和 Toffolis', async () => {

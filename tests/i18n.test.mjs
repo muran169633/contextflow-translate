@@ -30,7 +30,7 @@ test('切换语言会独立保存并在重新打开时恢复，不改动翻译�
   const placeholder = {dataset: {i18nPlaceholder: 'modelPlaceholder'}, placeholder: ''};
   globalThis.document = {
     documentElement: {}, getElementById: id => id === 'uiLanguage' ? select : {},
-    querySelectorAll: selector => selector === '[data-i18n]' ? [label] : [placeholder]
+    querySelectorAll: selector => ({'[data-i18n]': [label], '[data-i18n-placeholder]': [placeholder]})[selector] || []
   };
   Object.defineProperty(globalThis, 'navigator', {configurable: true, value: {language: 'zh-CN'}});
   globalThis.chrome = {storage: {local: {
