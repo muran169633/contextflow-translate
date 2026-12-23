@@ -3,16 +3,17 @@ import {
   makeTranslationMessages, makeReviewMessages,
   parseModelTranslations, normalizeEntries
 } from "./core.mjs";
-import {FREE_ORIGIN, LANGUAGE_CODES, normalizeEngine, supportsAutoSource, translateFree} from "./free-translate.mjs";
-import {GOOGLE_TRANSLATE_ORIGIN, translateGoogle} from "./google-translate.mjs";
-import {GOOGLE_WEB_ORIGIN, translateGoogleWeb} from "./google-web-translate.mjs";
-import {YOUDAO_ORIGIN, translateYoudao} from "./youdao-translate.mjs";
-import {MICROSOFT_ORIGIN, translateMicrosoft} from "./microsoft-translate.mjs";
-import {LIBRE_LOCAL_ORIGIN, translateLibreLocal} from "./libre-local.mjs";
-import {deepLOrigin, translateDeepL} from "./deepl-translate.mjs";
-import {BAIDU_ORIGIN, translateBaidu} from "./baidu-translate.mjs";
+import {LANGUAGE_CODES, normalizeEngine, supportsAutoSource, translateFree} from "./free-translate.mjs";
+import {translateGoogle} from "./google-translate.mjs";
+import {translateGoogleWeb} from "./google-web-translate.mjs";
+import {translateYoudao} from "./youdao-translate.mjs";
+import {translateMicrosoft} from "./microsoft-translate.mjs";
+import {translateLibreLocal} from "./libre-local.mjs";
+import {translateDeepL} from "./deepl-translate.mjs";
+import {translateBaidu} from "./baidu-translate.mjs";
 import {KAGGLE_NOTEBOOK_ORIGIN, isKaggleNotebook, sendToKaggleNotebook} from "./kaggle-frames.mjs";
 import {buildModelRequest, modelEndpoint, modelPermission, parseModelResponse, providerName} from "./model-adapters.mjs";
+import {translationOrigin} from "./translation-access.mjs";
 import {contentMessages, resolveLanguage, translate} from "./i18n.mjs";
 
 // Keep API credentials away from content scripts. Options/popup/service worker remain trusted.
@@ -62,7 +63,7 @@ async function quickTranslate(tab) {
     if (engine.provider === "microsoft" && !String(settings.microsoftKey || "").trim()) throw new Error(translate(language, "microsoftNeedKey"));
     if (engine.provider === "deepl" && !String(settings.deeplKey || "").trim()) throw new Error(translate(language, "deeplNeedKey"));
     if (engine.provider === "baidu" && (!String(settings.baiduAppId || "").trim() || !String(settings.baiduAppSecret || "").trim())) throw new Error(translate(language, "baiduNeedKey"));
-    const origin = engine.provider === "deepl" ? deepLOrigin(settings.deeplKey) : engine.provider === "baidu" ? BAIDU_ORIGIN : engine.provider === "libre-local" ? LIBRE_LOCAL_ORIGIN : engine.provider === "microsoft" ? MICROSOFT_ORIGIN : engine.provider === "youdao" ? YOUDAO_ORIGIN : engine.provider === "mymemory" ? FREE_ORIGIN : engine.provider === "google-web" ? GOOGLE_WEB_ORIGIN : engine.provider === "google" ? GOOGLE_TRANSLATE_ORIGIN : modelPermission(settings);
+    const origin = translationOrigin(engine.provider, settings);
     if (!await chrome.permissions.contains({origins: [origin]})) throw new Error(translate(language, "quickAuthorize"));
     if (isKaggleNotebook(tab.url) && !await chrome.permissions.contains({permissions: ["webNavigation"], origins: [KAGGLE_NOTEBOOK_ORIGIN]})) throw new Error(translate(language, "kagglePermission"));
     const message = {type: "CF_START", preferences: {engine, target: settings.target, documentTitle: tab.title || "", maxBlocks: settings.maxBlocks, dynamic: settings.dynamic, messages: contentMessages(language)}};
@@ -232,7 +233,7 @@ async function storeCache(keys, entries, translations, reviewed) {
   catch (error) { console.warn("Translation cache could not be saved:", String(error?.message || error)); }
 }
 
-async function translationWithCache(entries, context, force = false, forceAi = false, requestedEngine = null) {
+async function translationWithCache(entries, context, force = false, forceAi = false, requestedEngine = null, allowCache = true) {
   const settings = await readSettings();
   const {translationEngine} = await chrome.storage.local.get("translationEngine");
   if (requestedEngine && (!['mymemory', 'google-web', 'google', 'youdao', 'microsoft', 'libre-local', 'baidu', 'deepl', 'ai'].includes(requestedEngine.provider) || !(LANGUAGE_CODES.includes(requestedEngine.source) || (requestedEngine.source === 'auto' && supportsAutoSource(requestedEngine.provider))) || !LANGUAGE_CODES.includes(requestedEngine.target))) {
@@ -240,7 +241,7 @@ async function translationWithCache(entries, context, force = false, forceAi = f
   }
   const engine = forceAi ? normalizeEngine({provider: "ai"}) : normalizeEngine(requestedEngine || translationEngine, !!String(settings.model || "").trim());
   if (engine.provider === "ai" && !String(settings.model || "").trim()) throw new Error("Configure a model and API endpoint in Settings first.");
-  const url = engine.provider === "ai" ? modelEndpoint(settings) : engine.provider === "deepl" ? deepLOrigin(settings.deeplKey) : engine.provider === "baidu" ? BAIDU_ORIGIN : engine.provider === "libre-local" ? LIBRE_LOCAL_ORIGIN : engine.provider === "google" ? GOOGLE_TRANSLATE_ORIGIN : engine.provider === "google-web" ? GOOGLE_WEB_ORIGIN : engine.provider === "youdao" ? YOUDAO_ORIGIN : engine.provider === "microsoft" ? MICROSOFT_ORIGIN : FREE_ORIGIN;
+  const url = engine.provider === "ai" ? modelEndpoint(settings) : translationOrigin(engine.provider, settings);
   const cacheInput = {version: 4, engine, texts: entries.map(entry => entry.text)};
   if (engine.provider === "ai") Object.assign(cacheInput, {
     provider: providerName(settings), endpoint: url, model: settings.model, source: settings.source,
@@ -252,7 +253,7 @@ async function translationWithCache(entries, context, force = false, forceAi = f
   let pendingKeys = keys;
   const cachedTranslations = {};
 
-  if (settings.cache && !force) {
+  if (allowCache && settings.cache && !force) {
     const {translationCache = {}} = await chrome.storage.local.get("translationCache");
     const valid = (hit, count) => hit && Date.now() - hit.time < 7 * 24 * 3600000 && Array.isArray(hit.values) && hit.values.length === count && hit.values.every(value => typeof value === "string" && value.trim());
     if (machine) {
@@ -296,7 +297,7 @@ async function translationWithCache(entries, context, force = false, forceAi = f
     }
   }
 
-  if (settings.cache) await storeCache(pendingKeys, pendingEntries, translations, reviewed);
+  if (allowCache && settings.cache) await storeCache(pendingKeys, pendingEntries, translations, reviewed);
   if (machine) translations = {...cachedTranslations, ...translations};
   return {translations, cacheHit: false, reviewed, reviewWarning};
 }
@@ -324,10 +325,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return await quickClear(sender.tab);
     }
     if (message?.type === "CF_TRANSLATE") {
-      if (!sender.tab) throw new Error("Translation requests must originate from an active webpage.");
+      const fromDocument = !!sender.url && sender.url === chrome.runtime.getURL?.("document.html");
+      if (!fromDocument && !sender.tab) throw new Error("Translation requests must originate from an active webpage.");
       const entries = normalizeEntries(message.entries);
       const context = safeContext(message.context);
-      return await translationWithCache(entries, context, message.force === true, false, message.engine);
+      return await translationWithCache(entries, context, message.force === true, false, message.engine, !fromDocument);
     }
     if (message?.type === "CF_TEST") {
       if (sender.tab) throw new Error("Connection test must be triggered from the extension settings.");

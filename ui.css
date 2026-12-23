@@ -119,3 +119,13 @@ hr { border: 0; border-top: 1px solid #e6e9f2; margin: 20px 0; }
 .custom-api-link { display: block; width: fit-content; margin: -2px 0 9px; color: #4332a6; font-size: 12px; font-weight: 700; }
 .custom-api-link:focus-visible { outline: 2px solid #7789fa; outline-offset: 2px; }
 #model-connection { scroll-margin-top: 20px; }
+
+.popup-body #document-translation {
+  width: 100%;
+  margin-top: 7px;
+  min-height: 36px;
+  gap: 7px;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 4px #2739651c;
+  background: linear-gradient(#f9f8ff, #e3e5ff);
+}
+.popup-body #document-translation:hover { background: #edf1ff; }

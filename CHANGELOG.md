@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added bilingual translation and plain-text export for local text PDFs, TXT, and Markdown files.
+
 - Added DeepL Developer and legacy Free API support with user-supplied keys;
   disclosed the Developer plan's one-time quota and local key storage.
 - Updated the popup with a lavender glass-inspired theme and an AI-generated

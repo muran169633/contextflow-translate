@@ -237,6 +237,14 @@ $("continue").addEventListener("click", () => runAction("CF_CONTINUE"));
 $("stop").addEventListener("click", () => runAction("CF_STOP"));
 $("clear").addEventListener("click", () => runAction("CF_CLEAR"));
 $("copy-discussion").addEventListener("click", () => void copyDiscussion());
+$("document-translation")?.addEventListener("click", async () => {
+  try {
+    await saveQueue;
+    await chrome.tabs.create({url: chrome.runtime.getURL("document.html")});
+  } catch (error) {
+    status(localizeError(language, error), "error");
+  }
+});
 $("settings").addEventListener("click", () => chrome.runtime.openOptionsPage());
 $("swapLanguages").addEventListener("click", () => {
   if (busy) return;

@@ -73,6 +73,17 @@ A Chrome / Edge Manifest V3 bilingual webpage translation extension. Choose MyMe
 7. Look for translations underneath the original paragraphs and progress in the bottom-right corner. Use **Stop**, **Remove translations**, or **Retry** as needed.
 8. Starting translation processes loaded content in batches, initially up to 300 blocks per page or content frame; visible blocks are prioritized. Dynamic translation is enabled by default: newly loaded content is processed while this initial budget remains, and new visible or expanded content can also be translated afterward. This may consume quota or incur charges. Turn dynamic translation off in Settings to handle later changes manually, or use **Stop** / **Remove translations** to end monitoring on the current page. **Translate new or unfinished content** remains available after the initial limit.
 
+### 文档翻译
+
+在扩展弹窗选择翻译服务和语言，然后在「页面工具」中点击「文档翻译」。选择本地 PDF、
+UTF-8 编码的 TXT 或 Markdown，再点击「翻译文档」。译文与原文并列显示，可暂停、
+继续翻译并下载当前译文（TXT）。使用自定义 AI 时，源语言和目标语言沿用扩展设置。
+
+PDF 需要可选文字，扫描件请先做 OCR，加密 PDF 请先解锁。文档上限为 20 MB，
+PDF 最多 100 页。导出为纯文本，PDF 复杂排版和 Markdown 样式可能无法保留。
+文件在本地读取，点击翻译后，提取的文字才发送到所选服务。文档译文不会写入扩展缓存，
+所选服务的额度和费用仍适用。
+
 ### Quick translation
 
 Opening ContextFlow on an ordinary webpage displays a **Translate** button in
